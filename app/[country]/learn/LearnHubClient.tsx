@@ -171,7 +171,7 @@ export default function LearnHubClient({ country, initialLevel }: LearnHubClient
     return 'N5';
   };
 
-  // Helper to parse Korean level from initial prop, URL query, saved session, or default
+  // Helper to parse Korean level from initial prop, URL query, saved session, or default (Basics first!)
   const resolveInitialKoreanLevel = (): KoreanLevelType => {
     const candidate = (initialLevel || rawQueryLevel || '').toLowerCase();
     if (candidate && KOREAN_SLUG_TO_LEVEL[candidate]) {
@@ -181,7 +181,7 @@ export default function LearnHubClient({ country, initialLevel }: LearnHubClient
     if (saved && KOREAN_LEVEL_SLUGS[saved as KoreanLevelType]) {
       return saved as KoreanLevelType;
     }
-    return 'EPS';
+    return 'BASICS';
   };
 
   const [japanLevel, setJapanLevel] = useState<LevelType>(resolveInitialJapanLevel);

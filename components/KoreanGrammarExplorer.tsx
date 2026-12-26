@@ -209,8 +209,71 @@ export const KoreanGrammarExplorer: React.FC<KoreanGrammarExplorerProps> = ({ le
           </div>
         </div>
 
-        {/* Syllabus Switcher Pills (Left Aligned) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-1 pb-0.5 no-scrollbar">
+        {/* Mobile Syllabus / Category Dropdown (Space-saving!) */}
+        <div className="md:hidden pt-1">
+          {isBasics ? (
+            <select
+              aria-label="Basic Grammar Category"
+              value={basicsAttachFilter}
+              onChange={(e) => { setBasicsAttachFilter(e.target.value as any); setSearchQuery(''); }}
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-black text-slate-900 cursor-pointer"
+            >
+              <option value="ALL">📚 All Basic Rules (100)</option>
+              <option value="NOUN">🏷️ Noun + Particle (명사 + 조사)</option>
+              <option value="VST">🏃 VST — Verb Stem (동사 어간)</option>
+              <option value="ADJ">✨ Adj — Adjective Stem (형용사 어간)</option>
+            </select>
+          ) : isEPS ? (
+            <select
+              aria-label="EPS Grammar Range"
+              value={activePart}
+              onChange={(e) => { setActivePart(e.target.value as any); setSearchQuery(''); }}
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-black text-slate-900 cursor-pointer"
+            >
+              <option value="EPS_ALL">🎯 All 60 EPS Lessons</option>
+              <option value="EPS_L1_15">Lessons 1–15 (Greetings &amp; Basics)</option>
+              <option value="EPS_L16_30">Lessons 16–30 (Daily &amp; Workplace)</option>
+              <option value="EPS_L31_45">Lessons 31–45 (Tools &amp; Safety)</option>
+              <option value="EPS_L46_60">Lessons 46–60 (Work Life &amp; Industry)</option>
+            </select>
+          ) : isTopik1 ? (
+            <select
+              aria-label="TOPIK I Grammar Level"
+              value={activePart}
+              onChange={(e) => { setActivePart(e.target.value as any); setSearchQuery(''); }}
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-black text-slate-900 cursor-pointer"
+            >
+              <option value="TOPIK1_L1">⭐ TOPIK I — Level 1 (1급)</option>
+              <option value="TOPIK1_L2">⭐⭐ TOPIK I — Level 2 (2급)</option>
+            </select>
+          ) : isTopik2 ? (
+            <select
+              aria-label="TOPIK II Grammar Level"
+              value={activePart}
+              onChange={(e) => { setActivePart(e.target.value as any); setSearchQuery(''); }}
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-black text-slate-900 cursor-pointer"
+            >
+              <option value="TOPIK2_INTER">🥉 TOPIK II — 3/4급 Intermediate</option>
+              <option value="TOPIK2_L56">🏆 TOPIK II — 5/6급 Advanced</option>
+            </select>
+          ) : (
+            <select
+              aria-label="Grammar Syllabus"
+              value={activePart}
+              onChange={(e) => { setActivePart(e.target.value as any); setSearchQuery(''); }}
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-black text-slate-900 cursor-pointer"
+            >
+              <option value="TOPIK1_L1">⭐ TOPIK I — Level 1 (1급)</option>
+              <option value="TOPIK1_L2">⭐⭐ TOPIK I — Level 2 (2급)</option>
+              <option value="TOPIK2_INTER">🥉 TOPIK II — 3/4급</option>
+              <option value="TOPIK2_L56">🏆 TOPIK II — 5/6급</option>
+              <option value="PART1">📖 All 100 Rules</option>
+            </select>
+          )}
+        </div>
+
+        {/* Desktop Syllabus Switcher Pills (Left Aligned) */}
+        <div className="hidden md:flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-1 pb-0.5 no-scrollbar">
           {isEPS ? (
             /* EPS Lesson Range Filter Pills (Strictly EPS Only) */
             <>

@@ -416,9 +416,33 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
 
   return (
     <div className="w-full font-sans space-y-3 pt-0">
-      {/* ── CLEAN JAPANESE-STYLE HORIZONTAL PILL BAR ── */}
-      <div className="bg-white border border-slate-200 p-2 rounded-2xl shadow-xs flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-0.5">
+      {/* ── CLEAN RESPONSIVE NAVIGATION (Mobile Dropdown + Desktop Pills) ── */}
+      <div className="bg-white border border-slate-200 p-2 rounded-2xl shadow-xs flex items-center justify-between gap-2">
+        {/* Mobile Section Dropdown */}
+        <div className="md:hidden flex-1 min-w-0">
+          <select
+            aria-label="Korean Basics Section"
+            value={activeTab}
+            onChange={(e) => setActiveTab(e.target.value as BasicsExplorerTab)}
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-black text-slate-900 focus:outline-none focus:border-emerald-600 cursor-pointer"
+          >
+            {([
+              { id: 'CONSONANTS', label: 'ㄱ Consonants (19)' },
+              { id: 'VOWELS', label: 'ㅏ Vowels (21)' },
+              { id: 'SYLLABLE_CHART', label: '🔤 Syllable Chart' },
+              { id: 'PRONUNCIATION', label: '📜 Pronunciation Rules' },
+              { id: 'NUMBERS', label: '🔢 Korean Numbers' },
+              { id: 'STUDY_PLAN', label: '🗓️ Study Guide' },
+            ] as { id: BasicsExplorerTab; label: string }[]).map((tab) => (
+              <option key={tab.id} value={tab.id}>
+                {tab.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Desktop Pills */}
+        <div className="hidden md:flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-0.5">
           {([
             { id: 'CONSONANTS', label: 'ㄱ Consonants (19)' },
             { id: 'VOWELS', label: 'ㅏ Vowels (21)' },
@@ -446,7 +470,7 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
         <button
           type="button"
           onClick={handleToggleGlobalHide}
-          className={`text-xs font-extrabold flex items-center gap-1.5 cursor-pointer px-3 py-1.5 rounded-xl border transition-all shrink-0 ${
+          className={`text-xs font-extrabold flex items-center gap-1.5 cursor-pointer px-2.5 sm:px-3 py-1.5 rounded-xl border transition-all shrink-0 ${
             hideMeanings
               ? 'bg-amber-100 text-amber-950 border-amber-300 shadow-2xs'
               : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200'
@@ -456,12 +480,14 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
           {hideMeanings ? (
             <>
               <EyeOff className="w-3.5 h-3.5 text-amber-800" />
-              <span>Meanings Hidden</span>
+              <span className="hidden sm:inline">Meanings Hidden</span>
+              <span className="sm:hidden">Hidden</span>
             </>
           ) : (
             <>
               <Eye className="w-3.5 h-3.5 text-slate-600" />
-              <span>Hide Meanings</span>
+              <span className="hidden sm:inline">Hide Meanings</span>
+              <span className="sm:hidden">Hide</span>
             </>
           )}
         </button>
@@ -553,7 +579,19 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
                 Tap any combined Hangul syllable block to hear it immediately.
               </p>
             </div>
-            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <div className="md:hidden">
+              <select
+                aria-label="Syllable Matrix Type"
+                value={matrixFilter}
+                onChange={(e) => setMatrixFilter(e.target.value as 'BASIC' | 'DOUBLE' | 'COMPOUND')}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-black text-slate-900 cursor-pointer"
+              >
+                <option value="BASIC">Basic (14×10)</option>
+                <option value="DOUBLE">Double (5×10)</option>
+                <option value="COMPOUND">Compound Vowels</option>
+              </select>
+            </div>
+            <div className="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
               {([
                 { id: 'BASIC', label: 'Basic (14×10)' },
                 { id: 'DOUBLE', label: 'Double (5×10)' },
@@ -636,7 +674,19 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+            <div className="md:hidden">
+              <select
+                aria-label="Pronunciation Sub-Section"
+                value={pronSubTab}
+                onChange={(e) => setPronSubTab(e.target.value as 'RULES' | 'WORDS_50' | 'QUIZ')}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-black text-slate-900 cursor-pointer"
+              >
+                <option value="RULES">📖 नियम गाइड (०–५)</option>
+                <option value="WORDS_50">🔤 ५० महत्त्वपूर्ण शब्द</option>
+                <option value="QUIZ">🎯 १० प्रश्न टेस्ट</option>
+              </select>
+            </div>
+            <div className="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
               {([
                 { id: 'RULES', label: '📖 नियम गाइड (०–५)' },
                 { id: 'WORDS_50', label: '🔤 ५० महत्त्वपूर्ण शब्द' },
@@ -1047,7 +1097,19 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
                 Complete guide to Sino-Korean (일, 이, 삼), Native Korean (하나, 둘, 셋), shortening rules &amp; counters.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="md:hidden">
+              <select
+                aria-label="Korean Numbers Sub-Section"
+                value={numbersSubTab}
+                onChange={(e) => setNumbersSubTab(e.target.value as 'CHART' | 'RULES' | 'COUNTERS')}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-black text-slate-900 cursor-pointer"
+              >
+                <option value="CHART">🔢 Numbers Chart ({KOREAN_NUMBERS_LIST.length})</option>
+                <option value="RULES">📖 Number Rules (नियमहरू)</option>
+                <option value="COUNTERS">🏷️ Counters &amp; Units ({KOREAN_COUNTERS_LIST.length})</option>
+              </select>
+            </div>
+            <div className="hidden md:flex flex-wrap items-center gap-1.5">
               {([
                 { id: 'CHART', label: `🔢 Numbers Chart (${KOREAN_NUMBERS_LIST.length})` },
                 { id: 'RULES', label: '📖 Number Rules (नियमहरू)' },
@@ -1319,7 +1381,22 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
 
           {numbersSubTab === 'COUNTERS' && (
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-1.5">
+              {/* Mobile Compact Counter System Dropdown */}
+              <div className="md:hidden">
+                <select
+                  aria-label="Counter System Filter"
+                  value={counterSystemFilter}
+                  onChange={(e) => setCounterSystemFilter(e.target.value as 'ALL' | 'NATIVE' | 'SINO')}
+                  className="w-full h-9 px-3 rounded-lg text-xs font-extrabold border border-emerald-200 bg-white text-slate-800 outline-none focus:border-emerald-500"
+                >
+                  <option value="ALL">All Counters ({KOREAN_COUNTERS_LIST.length})</option>
+                  <option value="NATIVE">🟢 Native Korean Counters</option>
+                  <option value="SINO">🔵 Sino-Korean Counters</option>
+                </select>
+              </div>
+
+              {/* Desktop Counter System Pills */}
+              <div className="hidden md:flex flex-wrap items-center gap-1.5">
                 {(['ALL', 'NATIVE', 'SINO'] as const).map((sys) => (
                   <button
                     key={sys}

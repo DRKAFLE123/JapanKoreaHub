@@ -153,8 +153,8 @@ export const Korean300CommonWordsExplorer: React.FC = () => {
           </div>
         </div>
 
-        {/* Row 1: Clean Single-Line POS Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        {/* Row 1: Desktop POS Pills */}
+        <div className="hidden md:flex items-center gap-1.5 overflow-x-auto pb-0.5">
           {POS_TABS.map((tab) => (
             <button
               key={tab.id}
@@ -174,8 +174,29 @@ export const Korean300CommonWordsExplorer: React.FC = () => {
           ))}
         </div>
 
-        {/* Row 2: Compact Inline Dropdowns for Noun Type & Particle */}
+        {/* Row 2: Mobile POS Dropdown + Noun Type & Particle Dropdowns */}
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <div className="flex items-center gap-1.5 md:hidden">
+            <label htmlFor="pos-filter-select" className="text-[11px] font-black text-slate-500 uppercase tracking-wide">
+              Word:
+            </label>
+            <select
+              id="pos-filter-select"
+              value={posFilter}
+              onChange={(e) => {
+                const next = e.target.value as CommonPOSFilter;
+                setPosFilter(next);
+                if (next !== 'NOUN') setNounSubType('ALL');
+              }}
+              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600 cursor-pointer"
+            >
+              {POS_TABS.map((tab) => (
+                <option key={tab.id} value={tab.id}>
+                  {tab.label}
+                </option>
+              ))}
+            </select>
+          </div>
           {posFilter === 'NOUN' && (
             <div className="flex items-center gap-1.5">
               <label htmlFor="noun-subtype-select" className="text-[11px] font-black text-slate-500 uppercase tracking-wide">
