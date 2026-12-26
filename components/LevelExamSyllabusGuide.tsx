@@ -11,6 +11,7 @@ import {
 import { LevelType } from './LevelHubDashboard';
 import { EPS_60_LESSONS_GRAMMAR, EPSLessonGrammar } from '@/lib/korean-eps-syllabus-grammar';
 import { N3_MASTER_SYLLABUS } from '@/lib/n3-master-syllabus';
+import { speakText as playUniversalTts } from '@/lib/tts-player';
 
 export type ExtendedLevelType = LevelType | 'EPS' | 'EPS_MFG' | 'EPS_AGR' | 'EPS_CON' | 'EPS_FISH' | 'EPS_SAFETY' | 'TOPIK1_L1' | 'TOPIK2' | 'TOPIK3' | 'TOPIK4' | 'TOPIK2_L5' | 'TOPIK2_L6';
 
@@ -34,13 +35,7 @@ export const LevelExamSyllabusGuide: React.FC<LevelExamSyllabusGuideProps> = ({ 
 
   // Audio TTS player
   const speakText = (text: string, lang: 'ko-KR' | 'ja-JP' = 'ko-KR') => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(text);
-      utt.lang = lang;
-      utt.rate = 0.85;
-      window.speechSynthesis.speak(utt);
-    }
+    playUniversalTts(text, { lang, rate: 0.85 });
   };
 
   // Level-specific exam metadata

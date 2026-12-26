@@ -14,7 +14,9 @@ import { AlphabetGrid } from './AlphabetGrid';
 import { LevelExamSyllabusGuide } from './LevelExamSyllabusGuide';
 import { EPSSectorHub } from './korean/EPSSectorHub';
 import { KoreanBasicsModuleSystem } from './korean/KoreanBasicsModuleSystem';
+import { KoreanBasicsExplorer } from './korean/KoreanBasicsExplorer';
 import { KOREAN_BASICS_MODULES } from '@/lib/korean-basics-modules';
+import { speakText } from '@/lib/tts-player';
 import { TimedExamEngine } from './TimedExamEngine';
 import type { KoreanVocabLevel } from '@/lib/korean-vocab';
 
@@ -462,18 +464,12 @@ const ListeningPractice: React.FC<{ level: KoreanLevelType }> = ({ level }) => {
   const [selected, setSelected] = useState<number | null>(null);
   const [scriptIdx, setScriptIdx] = useState(0);
 
-  const levelKey = level === 'BASICS' ? 'BASICS' : level === 'TOPIK1_L1' ? 'TOPIK1_L1' : 'EPS';
+  const levelKey = level === 'BASICS' ? 'BASICS' : (level === 'TOPIK1_L1' || level === 'TOPIK2') ? 'TOPIK1_L1' : 'EPS';
   const scripts = LISTENING_SCRIPTS[levelKey] ?? LISTENING_SCRIPTS['EPS'];
   const current = scripts[scriptIdx % scripts.length];
 
   function playScript() {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(current.script);
-      u.lang = 'ko-KR';
-      u.rate = 0.8;
-      window.speechSynthesis.speak(u);
-    }
+    speakText(current.script, { lang: 'ko-KR', rate: 0.8 });
   }
 
   return (
@@ -596,7 +592,7 @@ const ReadingPractice: React.FC<{ level: KoreanLevelType }> = ({ level }) => {
 
   const levelKey = level === 'BASICS' ? 'TOPIK1_L1' :
     level === 'EPS' || level.startsWith('EPS_') ? 'EPS' :
-    level === 'TOPIK1_L1' ? 'TOPIK1_L1' : 'TOPIK3';
+    (level === 'TOPIK1_L1' || level === 'TOPIK2') ? 'TOPIK1_L1' : 'TOPIK3';
   const passages = READING_PASSAGES[levelKey] ?? READING_PASSAGES['EPS'];
   const current = passages[0];
 
@@ -737,13 +733,26 @@ export const KoreanHubDashboard: React.FC<KoreanHubDashboardProps> = ({
     ];
   };
 
-  // Sync activeTab when level changes or external prop changes
+  // Sync activeTab when level changes or external prop changes (never allow VOCABULARY inside BASICS)
+  const basicsValidTabs: KoreanSubTab[] = [
+    'BASICS_MODULES',
+    'GRAMMAR_100',
+    'COMMON_300',
+    'BASICS_TEST',
+    'BASICS_ALPHABET',
+    'BASICS_PROGRESS',
+  ];
+
   useEffect(() => {
-    if (externalActiveTab) {
-      setActiveTab(externalActiveTab);
-    } else {
-      if (level === 'BASICS') {
+    if (level === 'BASICS') {
+      if (externalActiveTab && basicsValidTabs.includes(externalActiveTab)) {
+        setActiveTab(externalActiveTab);
+      } else {
         setActiveTab('BASICS_MODULES');
+      }
+    } else {
+      if (externalActiveTab && !basicsValidTabs.includes(externalActiveTab)) {
+        setActiveTab(externalActiveTab);
       } else {
         setActiveTab('VOCABULARY');
       }
@@ -758,12 +767,10 @@ export const KoreanHubDashboard: React.FC<KoreanHubDashboardProps> = ({
   const getSubTabs = () => {
     if (level === 'BASICS') {
       return [
-        { id: 'BASICS_MODULES' as KoreanSubTab, label: '12 Modules Foundation', icon: Compass, emoji: '🌱' },
-        { id: 'BASICS_PROGRESS' as KoreanSubTab, label: 'Progress & Roadmap', icon: Award, emoji: '📊' },
-        { id: 'BASICS_TEST' as KoreanSubTab, label: 'Placement Test', icon: Target, emoji: '🎯' },
-        { id: 'BASICS_ALPHABET' as KoreanSubTab, label: 'Hangeul Chart', icon: BookOpen, emoji: '🔤' },
+        { id: 'BASICS_MODULES' as KoreanSubTab, label: 'Hangul, Rules & Numbers', icon: Compass, emoji: '🌱' },
         { id: 'GRAMMAR_100' as KoreanSubTab, label: 'Grammar (100)', icon: FileText, emoji: '📘' },
-        { id: 'COMMON_300' as KoreanSubTab, label: 'Common Words (300)', icon: BookOpen, emoji: '📚' },
+        { id: 'COMMON_300' as KoreanSubTab, label: 'Common Words (500)', icon: BookOpen, emoji: '📚' },
+        { id: 'BASICS_TEST' as KoreanSubTab, label: 'Placement Test', icon: Target, emoji: '🎯' },
       ];
     }
 
@@ -810,7 +817,14 @@ export const KoreanHubDashboard: React.FC<KoreanHubDashboardProps> = ({
           {/* Level Switcher Pills Aligned Left */}
           <div className="flex items-center gap-1.5 flex-nowrap">
             {KOREA_LEVEL_LIST.map((lvl) => {
-              const isSelected = level === lvl.id;
+              const isSelected =
+                lvl.id === 'TOPIK1_L1'
+                  ? level === 'TOPIK1_L1' || level === 'TOPIK2'
+                  : lvl.id === 'TOPIK3'
+                    ? level === 'TOPIK3' || level === 'TOPIK4' || level === 'TOPIK2_L5' || level === 'TOPIK2_L6'
+                    : lvl.id === 'EPS'
+                      ? level === 'EPS' || level.startsWith('EPS_')
+                      : level === lvl.id;
               return (
                 <button
                   key={lvl.id}
@@ -844,6 +858,67 @@ export const KoreanHubDashboard: React.FC<KoreanHubDashboardProps> = ({
           </div>
         </div>
 
+        {/* ROW 1.5: TOPIK I (Level 1 & Level 2) / TOPIK II (Level 3–6) Sub-Level Switcher */}
+        {(level === 'TOPIK1_L1' || level === 'TOPIK2') && (
+          <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <span className="text-[10px] font-black uppercase tracking-wider text-violet-700 whitespace-nowrap pl-1 shrink-0">
+              TOPIK I Level:
+            </span>
+            <div className="flex items-center gap-1.5">
+              {([
+                { id: 'TOPIK1_L1' as KoreanLevelType, label: '⭐ Level 1 (1급 • Lessons 1–15)' },
+                { id: 'TOPIK2' as KoreanLevelType, label: '⭐⭐ Level 2 (2급 • Lessons 16–30)' },
+              ]).map((sub) => (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => {
+                    if (onSelectLevel) onSelectLevel(sub.id);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap cursor-pointer border transition-all ${
+                    level === sub.id
+                      ? 'bg-violet-600 text-white border-violet-500 shadow-xs font-black'
+                      : 'bg-violet-50 text-violet-900 hover:bg-violet-100 border-violet-200'
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {(level === 'TOPIK3' || level === 'TOPIK4' || level === 'TOPIK2_L5' || level === 'TOPIK2_L6') && (
+          <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 whitespace-nowrap pl-1 shrink-0">
+              TOPIK II Level:
+            </span>
+            <div className="flex items-center gap-1.5">
+              {([
+                { id: 'TOPIK3' as KoreanLevelType, label: '🥉 Level 3 (3급)' },
+                { id: 'TOPIK4' as KoreanLevelType, label: '🥈 Level 4 (4급)' },
+                { id: 'TOPIK2_L5' as KoreanLevelType, label: '🥇 Level 5 (5급)' },
+                { id: 'TOPIK2_L6' as KoreanLevelType, label: '🏆 Level 6 (6급)' },
+              ]).map((sub) => (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => {
+                    if (onSelectLevel) onSelectLevel(sub.id);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap cursor-pointer border transition-all ${
+                    level === sub.id
+                      ? 'bg-purple-600 text-white border-purple-500 shadow-xs font-black'
+                      : 'bg-purple-50 text-purple-900 hover:bg-purple-100 border-purple-200'
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* ROW 2: Options Sub-Menu (Micro-Pill Navigation - Left-Aligned & Symmetrical) */}
         <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-start gap-2 overflow-visible py-0.5 relative z-20">
           {/* Left: Module Label */}
@@ -859,59 +934,18 @@ export const KoreanHubDashboard: React.FC<KoreanHubDashboardProps> = ({
 
               if (tab.id === 'BASICS_MODULES') {
                 return (
-                  <div key={tab.id} className="relative shrink-0">
-                    <button
-                      onClick={() => {
-                        setActiveTab('BASICS_MODULES');
-                        setShowModuleDropdown(!showModuleDropdown);
-                      }}
-                      className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold transition-all cursor-pointer ${
-                        isActive
-                          ? `bg-gradient-to-r ${meta.color} text-white shadow-glow font-black`
-                          : 'bg-slate-50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold'
-                      }`}
-                    >
-                      <span className="text-[10px]">{tab.emoji}</span>
-                      <span>{tab.label}</span>
-                      <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${showModuleDropdown ? 'rotate-180' : ''}`} />
-                    </button>
-
-                    {/* Click Dropdown Card for 12 Modules Quick Jump */}
-                    {showModuleDropdown && (
-                      <>
-                        <div className="fixed inset-0 z-[90]" onClick={() => setShowModuleDropdown(false)} />
-                        <div className="absolute top-full left-0 mt-2 w-80 bg-white border border-slate-200 rounded-2xl p-2.5 shadow-2xl z-[100] space-y-1 max-h-[75vh] overflow-y-auto scrollbar-thin text-slate-900">
-                          <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-600 border-b border-slate-100 mb-1 flex items-center justify-between">
-                            <span>Korean Basics Modules (12)</span>
-                            <span>Quick Jump</span>
-                          </div>
-
-                          {KOREAN_BASICS_MODULES.map((m) => (
-                            <button
-                              key={m.id}
-                              onClick={() => {
-                                setSelectedModuleId(m.id);
-                                setActiveTab('BASICS_MODULES');
-                                setShowModuleDropdown(false);
-                              }}
-                              className="w-full text-left p-2 rounded-xl hover:bg-emerald-50 border border-transparent transition-all flex items-center justify-between group/item cursor-pointer"
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span className="text-base">{m.emoji}</span>
-                                <div className="truncate">
-                                  <div className="text-xs font-bold text-slate-900 group-hover/item:text-emerald-700 truncate">
-                                    Mod {m.moduleNumber}: {m.title}
-                                  </div>
-                                  <div className="text-[10px] text-slate-500 truncate">{m.lessons.length} Lessons • {m.badgeName}</div>
-                                </div>
-                              </div>
-                              <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover/item:text-emerald-600 shrink-0" />
-                            </button>
-                          ))}
-                        </div>
-                      </>
-                    )}
-                  </div>
+                  <button
+                    key={tab.id}
+                    onClick={() => handleTabClick(tab.id)}
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'bg-emerald-600 text-white shadow-xs border border-emerald-500 font-black'
+                        : 'bg-slate-50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 font-bold'
+                    }`}
+                  >
+                    <span className="text-[10px]">{tab.emoji}</span>
+                    <span>{tab.label}</span>
+                  </button>
                 );
               }
 
@@ -1025,26 +1059,11 @@ export const KoreanHubDashboard: React.FC<KoreanHubDashboardProps> = ({
       {/* Active Content Body */}
       <div className="pt-1">
         {activeTab === 'BASICS_MODULES' && (
-          <KoreanBasicsModuleSystem
-            initialModuleId={selectedModuleId}
-            initialViewMode="LESSON_READER"
-            onSelectExamBridge={(path) => {
-              if (onSelectLevel) {
-                onSelectLevel(path === 'TOPIK1' ? 'TOPIK1_L1' : 'EPS');
-              }
-            }}
-          />
+          <KoreanBasicsExplorer />
         )}
 
         {activeTab === 'BASICS_PROGRESS' && (
-          <KoreanBasicsModuleSystem
-            initialViewMode="ROADMAP"
-            onSelectExamBridge={(path) => {
-              if (onSelectLevel) {
-                onSelectLevel(path === 'TOPIK1' ? 'TOPIK1_L1' : 'EPS');
-              }
-            }}
-          />
+          <KoreanBasicsExplorer initialTab="STUDY_PLAN" />
         )}
 
         {activeTab === 'BASICS_TEST' && (
@@ -1059,14 +1078,7 @@ export const KoreanHubDashboard: React.FC<KoreanHubDashboardProps> = ({
         )}
 
         {activeTab === 'BASICS_ALPHABET' && (
-          <KoreanBasicsModuleSystem
-            initialViewMode="HANGEUL_MATRIX"
-            onSelectExamBridge={(path) => {
-              if (onSelectLevel) {
-                onSelectLevel(path === 'TOPIK1' ? 'TOPIK1_L1' : 'EPS');
-              }
-            }}
-          />
+          <KoreanBasicsExplorer initialTab="SYLLABLE_CHART" />
         )}
 
         {activeTab === 'VOCABULARY' && (

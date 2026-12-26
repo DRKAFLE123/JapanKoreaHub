@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, Volume2, Shuffle, ArrowLeft, ArrowRight, Eye, EyeOff, Play } from 'lucide-react';
 import { Kanji1000Item } from '@/lib/kanji-1000-data';
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
+import { speakText } from '@/lib/tts-player';
 
 interface KanjiPracticeModalProps {
   isOpen: boolean;
@@ -80,12 +81,7 @@ export const KanjiPracticeModal: React.FC<KanjiPracticeModalProps> = ({
   };
 
   const playPronunciation = (char: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(char);
-      utterance.lang = 'ja-JP';
-      window.speechSynthesis.speak(utterance);
-    }
+    speakText(char, { lang: 'ja-JP', rate: 0.85 });
   };
 
   // ── Dynamic color tokens based on flashcard state ──

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
+import { speakText } from '@/lib/tts-player';
 import {
   RotateCcw,
   Volume2,
@@ -273,12 +274,7 @@ export const KanjiCard: React.FC<KanjiCardProps> = ({ currentLevel, hideLevelSel
   const srsEasy = calculateSM2(currentSrsState, 4);
 
   const playAudio = (text: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'ja-JP';
-      window.speechSynthesis.speak(utterance);
-    }
+    speakText(text, { lang: 'ja-JP', rate: 0.85 });
   };
 
   const handleNext = () => {

@@ -40,11 +40,20 @@ export default function AuthSheet({ initialMode = 'signin', onClose, onSuccess }
         body: JSON.stringify(body),
       });
       const data = await res.json();
-      const userObj = { name: data.user?.name || name || 'Damodar', email: data.user?.email || email };
+      if (!res.ok || !data?.user) {
+        setError(data?.error || 'Invalid credentials. Please try again.');
+        return;
+      }
+      const userObj = {
+        name: data.user.name || name || email.split('@')[0],
+        email: data.user.email || email,
+        role: data.user.role,
+      };
       localStorage.setItem('jkh_user', JSON.stringify(userObj));
+      window.dispatchEvent(new Event('jkh_auth_changed'));
+      window.dispatchEvent(new Event('storage'));
       onSuccess?.(userObj);
       onClose();
-      window.location.reload();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {

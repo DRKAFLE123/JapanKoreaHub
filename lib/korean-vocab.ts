@@ -5,6 +5,8 @@
 // Part of speech, and rich example sentences.
 // ============================================================
 
+import { getTopik1VocabItems } from './topik1-curriculum-data';
+
 export interface KoreanGrammarSentence {
   korean: string;
   romanization: string;
@@ -298,24 +300,6 @@ function generateTopikFullVocab(): KoreanVocabItem[] {
 
   const topikSpecs: { level: string; startL: number; endL: number; prefix: string; topicMap: Record<number, { title: string; words: { w: string; r: string; e: string; n: string }[] }> }[] = [
     {
-      level: 'TOPIK1_L1', startL: 1, endL: 15, prefix: 'tp1',
-      topicMap: {
-        1: { title: 'Self-Introduction (자기소개)', words: [{ w: '이름', r: 'Ireum', e: 'Name', n: 'नाम' }, { w: '한국', r: 'Hanguk', e: 'Korea', n: 'कोरिया' }, { w: '학생', r: 'Haksaeng', e: 'Student', n: 'विद्यार्थी' }] },
-        2: { title: 'Country & Jobs (나라와 직업)', words: [{ w: '선생님', r: 'Seonsaengnim', e: 'Teacher', n: 'शिक्षक' }, { w: '회사원', r: 'Hoesawon', e: 'Office worker', n: 'कर्मचारी' }, { w: '의사', r: 'Uisa', e: 'Doctor', n: 'डाक्टर' }] },
-        3: { title: 'Objects & Possessions (물건과 소유)', words: [{ w: '가방', r: 'Gabang', e: 'Bag', n: 'झोला' }, { w: '책', r: 'Chaek', e: 'Book', n: 'किताब' }, { w: '시계', r: 'Sigye', e: 'Clock/Watch', n: 'घडी' }] },
-        4: { title: 'Daily Routines (일상생활)', words: [{ w: '자다', r: 'Jada', e: 'To sleep', n: 'सुत्नु' }, { w: '먹다', r: 'Meokda', e: 'To eat', n: 'खाउनु' }, { w: '가다', r: 'Gada', e: 'To go', n: 'जानु' }] },
-        5: { title: 'Time & Dates (시간과 날짜)', words: [{ w: '오늘', r: 'Oneul', e: 'Today', n: 'आज' }, { w: '내일', r: 'Naeil', e: 'Tomorrow', n: 'भोलि' }, { w: '어제', r: 'Eoje', e: 'Yesterday', n: 'हिजो' }] }
-      }
-    },
-    {
-      level: 'TOPIK2', startL: 16, endL: 30, prefix: 'tp2',
-      topicMap: {
-        16: { title: 'Past Experiences (과거 경험)', words: [{ w: '경험', r: 'Gyeongheom', e: 'Experience', n: 'अनुभव' }, { w: '추억', r: 'Chueok', e: 'Memory', n: 'यादहरू' }, { w: '방문하다', r: 'Bangmunhada', e: 'To visit', n: 'घुम्नु/भिजिट गर्नु' }] },
-        17: { title: 'Future Intentions (미래 계획)', words: [{ w: '계획', r: 'Gyehoek', e: 'Plan', n: 'योजना' }, { w: '목표', r: 'Mokpyo', e: 'Goal/Target', n: 'लक्ष्य' }, { w: '준비하다', r: 'Junbihada', e: 'To prepare', n: 'तयारी गर्नु' }] },
-        18: { title: 'Invitations & Visits (초대와 방문)', words: [{ w: '초대하다', r: 'Chodaehada', e: 'To invite', n: 'निमन्त्रणा गर्नु' }, { w: '선물', r: 'Seonmul', e: 'Gift/Present', n: 'उपहार' }, { w: '모임', r: 'Moim', e: 'Gathering/Meeting', n: 'भेला/बैठक' }] }
-      }
-    },
-    {
       level: 'TOPIK3', startL: 31, endL: 45, prefix: 'tp3',
       topicMap: {
         31: { title: 'Workplace Tasks (직장 업무)', words: [{ w: '업무', r: 'Eommu', e: 'Work/Task', n: 'काम/जिम्मेवारी' }, { w: '보고서', r: 'Bogoseo', e: 'Report', n: 'प्रतिवेदन' }, { w: '회의', r: 'Hoeui', e: 'Conference/Meeting', n: 'बैठक' }] },
@@ -379,6 +363,7 @@ function generateTopikFullVocab(): KoreanVocabItem[] {
 
 export const KOREAN_VOCAB_DATA: KoreanVocabItem[] = [
   ...generateFullEpsVocab(),
+  ...getTopik1VocabItems(),
   ...generateTopikFullVocab()
 ];
 

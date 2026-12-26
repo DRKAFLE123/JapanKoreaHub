@@ -46,22 +46,40 @@ export default function MainLayoutWrapper({ children }: { children: React.ReactN
     if (savedCollapse === 'true') setIsCollapsed(true);
 
     // Load user session
-    const savedUser = localStorage.getItem('jkh_user');
-    if (savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch {}
-    }
+    const syncAuth = () => {
+      const savedUser = localStorage.getItem('jkh_user');
+      if (savedUser) {
+        try {
+          setUser(JSON.parse(savedUser));
+        } catch {}
+      } else {
+        setUser(null);
+      }
 
-    fetch('/api/auth/me')
-      .then(r => r.ok ? r.json() : null)
-      .then(d => {
-        if (d?.user) {
-          setUser(d.user);
-          localStorage.setItem('jkh_user', JSON.stringify({ name: d.user.name, email: d.user.email }));
-        }
-      })
-      .catch(() => {});
+      fetch('/api/auth/me')
+        .then(async (r) => {
+          if (r.ok) {
+            const d = await r.json();
+            if (d?.user) {
+              const cleanUser = { name: d.user.name, email: d.user.email, role: d.user.role };
+              setUser(cleanUser);
+              localStorage.setItem('jkh_user', JSON.stringify(cleanUser));
+            }
+          } else if (r.status === 401) {
+            setUser(null);
+            localStorage.removeItem('jkh_user');
+          }
+        })
+        .catch(() => {});
+    };
+
+    syncAuth();
+    window.addEventListener('jkh_auth_changed', syncAuth);
+    window.addEventListener('storage', syncAuth);
+    return () => {
+      window.removeEventListener('jkh_auth_changed', syncAuth);
+      window.removeEventListener('storage', syncAuth);
+    };
   }, []);
 
   // Always close mobile sidebar and search when route/pathname changes

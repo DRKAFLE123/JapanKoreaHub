@@ -67,13 +67,16 @@ export const LevelHubDashboard: React.FC<LevelHubDashboardProps> = ({
 
   // Sync sub tab when level changes or external tab prop changes
   useEffect(() => {
-    if (externalActiveTab) {
-      setActiveTab(externalActiveTab);
-    } else {
-      if (currentLevel === 'BASICS') {
+    const japanBasicsTabs: LevelSubTab[] = ['BASICS_VOCAB', 'RADICALS'];
+    if (currentLevel === 'BASICS') {
+      if (externalActiveTab && japanBasicsTabs.includes(externalActiveTab)) {
+        setActiveTab(externalActiveTab);
+      } else {
         setActiveTab('BASICS_VOCAB');
-      } else if (currentLevel === 'JFT') {
-        setActiveTab('VOCABULARY');
+      }
+    } else {
+      if (externalActiveTab && !japanBasicsTabs.includes(externalActiveTab)) {
+        setActiveTab(externalActiveTab);
       } else {
         setActiveTab('VOCABULARY');
       }

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { hashPassword, signJwtToken } from '@/lib/auth-security';
+import { hashPassword, signJwtToken, AUTH_COOKIE_MAX_AGE, isSecureCookieRequest } from '@/lib/auth-security';
 
 export async function POST(request: Request) {
   try {
@@ -61,15 +61,15 @@ export async function POST(request: Request) {
       token,
     });
 
-    // Set HTTP-only Cookie
+    // Set HTTP-only Cookie (30-day persistence)
     response.cookies.set({
       name: 'auth_token',
       value: token,
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: isSecureCookieRequest(request),
       sameSite: 'lax',
       path: '/',
-      maxAge: 7 * 24 * 60 * 60, // 7 days
+      maxAge: AUTH_COOKIE_MAX_AGE,
     });
 
     return response;

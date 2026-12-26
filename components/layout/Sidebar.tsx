@@ -56,24 +56,27 @@ export default function Sidebar({ isOpen, isCollapsed = false, onToggleCollapse,
   const [visaOpen, setVisaOpen] = useState(true);
 
   React.useEffect(() => {
-    if (user) {
-      setCurrentUser(user);
-      return;
-    }
-    const saved = localStorage.getItem('jkh_user');
-    if (saved) {
-      try {
-        setCurrentUser(JSON.parse(saved));
-      } catch (_) {}
-    }
-    fetch('/api/auth/me')
-      .then(r => r.ok ? r.json() : null)
-      .then(d => {
-        if (d?.authenticated && d.user) {
-          setCurrentUser(d.user);
-        }
-      })
-      .catch(() => {});
+    const syncUser = () => {
+      if (user) {
+        setCurrentUser(user);
+        return;
+      }
+      const saved = localStorage.getItem('jkh_user');
+      if (saved) {
+        try {
+          setCurrentUser(JSON.parse(saved));
+        } catch (_) {}
+      } else {
+        setCurrentUser(null);
+      }
+    };
+    syncUser();
+    window.addEventListener('jkh_auth_changed', syncUser);
+    window.addEventListener('storage', syncUser);
+    return () => {
+      window.removeEventListener('jkh_auth_changed', syncUser);
+      window.removeEventListener('storage', syncUser);
+    };
   }, [user]);
 
   const isActive = (href: string) => {

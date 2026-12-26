@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { speakText, stopSpeaking } from '@/lib/tts-player';
 import {
   Volume2,
   VolumeX,
@@ -120,10 +121,18 @@ export default function SectionPracticeEngine({
       {/* ── HEADER NAVIGATION & SECTION SWITCHER ── */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm text-white shadow-xs ${
+          <div className={`px-2.5 h-9 rounded-xl flex items-center justify-center font-black text-xs text-white shadow-xs whitespace-nowrap ${
             isJapan ? 'bg-red-600 shadow-red-500/20' : 'bg-blue-600 shadow-blue-500/20'
           }`}>
-            {level === 'JFT' ? 'JFT' : level.replace('TOPIK1_L1', 'TOPIK I').replace('TOPIK3', 'TOPIK II')}
+            {level === 'JFT'
+              ? 'JFT'
+              : level === 'TOPIK1_L1'
+                ? 'TOPIK I (1급)'
+                : level === 'TOPIK2'
+                  ? 'TOPIK I (2급)'
+                  : level === 'TOPIK3' || level === 'TOPIK4' || level === 'TOPIK2_L5' || level === 'TOPIK2_L6'
+                    ? 'TOPIK II'
+                    : level}
           </div>
           <div>
             <div className="flex items-center gap-1.5">
@@ -261,35 +270,25 @@ function ListeningSectionView({ language, level }: { language: 'JAPANESE' | 'KOR
 
   const currentItem = items[currentIndex % items.length];
 
-  // Browser TTS Voice
+  // Cross-browser TTS Voice
   const handlePlayAudio = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      alert('Speech synthesis is not supported on this device.');
-      return;
-    }
-
     if (isPlaying) {
-      window.speechSynthesis.cancel();
+      stopSpeaking();
       setIsPlaying(false);
       return;
     }
 
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(currentItem.audioScript);
-    utterance.lang = isJapan ? 'ja-JP' : 'ko-KR';
-    utterance.rate = playbackSpeed;
-
-    utterance.onend = () => setIsPlaying(false);
-    utterance.onerror = () => setIsPlaying(false);
-
     setIsPlaying(true);
-    window.speechSynthesis.speak(utterance);
+    speakText(currentItem.audioScript, {
+      lang: isJapan ? 'ja-JP' : 'ko-KR',
+      rate: playbackSpeed,
+      onEnd: () => setIsPlaying(false),
+      onError: () => setIsPlaying(false),
+    });
   };
 
   const handleNext = () => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopSpeaking();
     setIsPlaying(false);
     setShowScript(false);
     setSelectedOption(null);
@@ -297,9 +296,7 @@ function ListeningSectionView({ language, level }: { language: 'JAPANESE' | 'KOR
   };
 
   const handlePrev = () => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopSpeaking();
     setIsPlaying(false);
     setShowScript(false);
     setSelectedOption(null);
@@ -1111,27 +1108,19 @@ function OralVivaSectionView({ level }: { level: string }) {
   const current = questions[qIdx % questions.length];
 
   const handlePlayExaminerAudio = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      alert('Speech synthesis is not supported on this device.');
-      return;
-    }
-
     if (isPlayingAudio) {
-      window.speechSynthesis.cancel();
+      stopSpeaking();
       setIsPlayingAudio(false);
       return;
     }
 
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(current.audioPromptText);
-    utterance.lang = 'ko-KR';
-    utterance.rate = 0.85;
-
-    utterance.onend = () => setIsPlayingAudio(false);
-    utterance.onerror = () => setIsPlayingAudio(false);
-
     setIsPlayingAudio(true);
-    window.speechSynthesis.speak(utterance);
+    speakText(current.audioPromptText, {
+      lang: 'ko-KR',
+      rate: 0.85,
+      onEnd: () => setIsPlayingAudio(false),
+      onError: () => setIsPlayingAudio(false),
+    });
   };
 
   return (
@@ -1252,6 +1241,18 @@ function VocabularyRapidFireView({ language, level }: { language: 'JAPANESE' | '
           options: ['잔', '권', '마리', '병'],
           correct: 0,
           exp: '물이나 차를 세는 단위는 "잔"(Cup/Glass)입니다.',
+        },
+        {
+          q: '빈칸에 들어갈 가장 알맞은 단어를 고르십시오: 내일 여행을 가기 전에 비행기 표를 미리 【_____】 해야 해요.',
+          options: ['예약', '도착', '출발', '질문'],
+          correct: 0,
+          exp: '"예약"(Reservation/Booking)이 가장 알맞습니다. (यात्रा अघि टिकट बुक गर्नुपर्छ।)',
+        },
+        {
+          q: '빈칸에 들어갈 알맞은 표현을 고르십시오: 비가 올 때 우산을 쓰지 않으면 감기에 【_____】 수 있어요.',
+          options: ['걸릴', '만날', '보낼', '읽을'],
+          correct: 0,
+          exp: '감기에 "걸리다"(to catch a cold)가 올바른 표현입니다.',
         },
         {
           q: '다음 그림을 보고 알맞은 단어를 고르십시오: [안전모 Safety Helmet]',

@@ -4,6 +4,7 @@
 // ============================================================
 import { N5_GRAMMAR_GUIDES } from './n5-grammar-guides';
 import { EPS_60_LESSONS_GRAMMAR } from './korean-eps-syllabus-grammar';
+import { TOPIK1_LESSONS_DATA } from './topik1-curriculum-data';
 
 export interface GrammarPoint {
   title: string;
@@ -2023,6 +2024,30 @@ export function getGrammarGuide(language: 'JAPANESE' | 'KOREAN', level: string, 
   }
 
   if (language === 'KOREAN' && level?.startsWith('TOPIK')) {
+    const topik1Lesson = TOPIK1_LESSONS_DATA.find(l => l.lesson === lesson);
+    if (topik1Lesson) {
+      return {
+        language: 'KOREAN',
+        level,
+        lesson,
+        lessonTitle: `TOPIK I • Lesson ${lesson}: ${topik1Lesson.title}`,
+        grammarPoints: topik1Lesson.grammar.map((g) => ({
+          title: g.title,
+          pattern: g.pattern,
+          explanationEnglish: g.en,
+          explanationNepali: g.np,
+          examples: [
+            {
+              target: g.exKo,
+              reading: g.exRo,
+              english: g.exEn,
+              nepali: g.exNp,
+            },
+          ],
+        })),
+      };
+    }
+
     const topikGrammarMap: Record<number, { title: string; pattern: string; en: string; np: string; exKo: string; exRo: string; exEn: string; exNp: string }> = {
       1: { title: '1. Formal Polite Ending: -입니다 / -입니까?', pattern: 'N + 입니다 / 입니까?', en: 'Formal polite sentence ending used to state identity or ask questions.', np: 'औपचारिक रूपमा नाम वा जात जनाउने शिष्ट अन्त्य (हुँ/हो/हुन्)।', exKo: '저는 학생입니다.', exRo: 'Jeoneun haksaeng-imnida.', exEn: 'I am a student.', exNp: 'म विद्यार्थी हूँ।' },
       2: { title: '2. Subject Particle: -이 / -가', pattern: 'N (Consonant) + 이 / N (Vowel) + 가', en: 'Subject marker emphasizing WHO or WHAT performs the action.', np: 'वाक्यको मुख्य कर्ता जनाउने प्रत्यय।', exKo: '선생님이 오십니다.', exRo: 'Seonsaengnim-i osi-mnida.', exEn: 'The teacher is coming.', exNp: 'शिक्षक आउँदै हुनुहुन्छ।' },

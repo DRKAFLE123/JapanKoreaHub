@@ -79,7 +79,19 @@ function getJwtSecret(): string {
   return secret;
 }
 
-const JWT_EXPIRES_IN = '7d';
+const JWT_EXPIRES_IN = '30d';
+export const AUTH_COOKIE_MAX_AGE = 30 * 24 * 60 * 60; // 30 days in seconds
+
+/**
+ * Determines whether the incoming request uses HTTPS so cookies are not dropped on plain HTTP.
+ */
+export function isSecureCookieRequest(req: Request): boolean {
+  const forwardedProto = req.headers.get('x-forwarded-proto');
+  if (forwardedProto) {
+    return forwardedProto.split(',')[0].trim() === 'https';
+  }
+  return req.url.startsWith('https://');
+}
 
 export interface JwtUserPayload {
   id: string;

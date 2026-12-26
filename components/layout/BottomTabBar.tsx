@@ -58,16 +58,27 @@ export default function BottomTabBar({ user: propUser }: BottomTabBarProps) {
   const [verifiedPhone, setVerifiedPhone] = useState('');
 
   useEffect(() => {
-    if (propUser) {
-      setUser(propUser);
-    } else {
-      const savedUser = localStorage.getItem('jkh_user');
-      if (savedUser) {
-        try {
-          setUser(JSON.parse(savedUser));
-        } catch {}
+    const syncUser = () => {
+      if (propUser) {
+        setUser(propUser);
+      } else {
+        const savedUser = localStorage.getItem('jkh_user');
+        if (savedUser) {
+          try {
+            setUser(JSON.parse(savedUser));
+          } catch {}
+        } else {
+          setUser(null);
+        }
       }
-    }
+    };
+    syncUser();
+    window.addEventListener('jkh_auth_changed', syncUser);
+    window.addEventListener('storage', syncUser);
+    return () => {
+      window.removeEventListener('jkh_auth_changed', syncUser);
+      window.removeEventListener('storage', syncUser);
+    };
   }, [propUser]);
 
   useEffect(() => {

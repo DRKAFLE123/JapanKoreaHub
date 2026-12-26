@@ -15,6 +15,7 @@ import {
   ContentBlock
 } from '@/lib/korean-basics-modules';
 import { AlphabetGrid } from '@/components/AlphabetGrid';
+import { playKoreanAudio as speakKoreanAudio } from '@/lib/tts-player';
 
 interface UserBasicsProgress {
   completedLessons: string[];
@@ -126,13 +127,7 @@ export const KoreanBasicsModuleSystem: React.FC<KoreanBasicsModuleSystemProps> =
 
   // TTS audio player
   const playAudio = (text: string) => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR';
-      u.rate = 0.8;
-      window.speechSynthesis.speak(u);
-    }
+    speakKoreanAudio(text, { rate: 0.8 });
   };
 
   // Lesson Completion Action

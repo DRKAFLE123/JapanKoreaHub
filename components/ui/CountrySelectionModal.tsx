@@ -15,15 +15,31 @@ export default function CountrySelectionModal() {
   useBodyScrollLock(isOpen);
 
   useEffect(() => {
-    // Only show if user has never selected a country preference
-    const selected = localStorage.getItem('jkh_user_selected_country');
+    // If user is already inside /japan or /korea, persist silently and never prompt again
+    if (pathname.startsWith('/korea')) {
+      localStorage.setItem('jkh_user_selected_country', 'korea');
+      localStorage.setItem('jkh_country', 'korea');
+      setIsOpen(false);
+      return;
+    }
+    if (pathname.startsWith('/japan')) {
+      localStorage.setItem('jkh_user_selected_country', 'japan');
+      localStorage.setItem('jkh_country', 'japan');
+      setIsOpen(false);
+      return;
+    }
+
+    // Only show on non-country landing pages if user has never selected a country
+    const selected =
+      localStorage.getItem('jkh_user_selected_country') ||
+      localStorage.getItem('jkh_country');
     if (!selected) {
       const timer = setTimeout(() => {
         setIsOpen(true);
       }, 300);
       return () => clearTimeout(timer);
     }
-  }, []);
+  }, [pathname]);
 
   const handleSelectCountry = (country: 'japan' | 'korea') => {
     localStorage.setItem('jkh_user_selected_country', country);
@@ -51,7 +67,11 @@ export default function CountrySelectionModal() {
         {/* Close / Skip button */}
         <button
           onClick={() => {
-            localStorage.setItem('jkh_user_selected_country', 'japan');
+            const fallback = pathname.startsWith('/korea')
+              ? 'korea'
+              : (localStorage.getItem('jkh_country') === 'korea' ? 'korea' : 'japan');
+            localStorage.setItem('jkh_user_selected_country', fallback);
+            localStorage.setItem('jkh_country', fallback);
             setIsOpen(false);
           }}
           className="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer z-10"

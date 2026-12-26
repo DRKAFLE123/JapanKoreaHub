@@ -21,21 +21,50 @@ export function CountryProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
 
+  const saveCountryPreference = (country: 'japan' | 'korea') => {
+    try {
+      localStorage.setItem('jkh_country', country);
+      localStorage.setItem('jkh_user_selected_country', country);
+      const savedUser = localStorage.getItem('jkh_user');
+      if (savedUser) {
+        const parsed = JSON.parse(savedUser);
+        if (parsed?.email) {
+          localStorage.setItem(`jkh_country_${parsed.email.toLowerCase()}`, country);
+        }
+      }
+    } catch {}
+  };
+
   useEffect(() => {
     // 1. Check URL path first
     if (pathname.startsWith('/japan')) {
       setActiveCountry('japan');
-      localStorage.setItem('jkh_country', 'japan');
+      saveCountryPreference('japan');
       return;
     }
     if (pathname.startsWith('/korea')) {
       setActiveCountry('korea');
-      localStorage.setItem('jkh_country', 'korea');
+      saveCountryPreference('korea');
       return;
     }
 
-    // 2. Otherwise load saved preference
-    const saved = localStorage.getItem('jkh_country') as CountryFocus | null;
+    // 2. Otherwise load saved preference (per-user first, then device)
+    try {
+      const savedUser = localStorage.getItem('jkh_user');
+      if (savedUser) {
+        const parsed = JSON.parse(savedUser);
+        if (parsed?.email) {
+          const userSaved = localStorage.getItem(`jkh_country_${parsed.email.toLowerCase()}`) as CountryFocus | null;
+          if (userSaved === 'japan' || userSaved === 'korea') {
+            setActiveCountry(userSaved);
+            return;
+          }
+        }
+      }
+    } catch {}
+
+    const saved = (localStorage.getItem('jkh_user_selected_country') ||
+      localStorage.getItem('jkh_country')) as CountryFocus | null;
     if (saved && (saved === 'japan' || saved === 'korea')) {
       setActiveCountry(saved);
     }
@@ -44,8 +73,7 @@ export function CountryProvider({ children }: { children: React.ReactNode }) {
   const setCountryFocus = (c: CountryFocus) => {
     const target = c === 'all' ? 'japan' : c;
     setActiveCountry(target);
-    localStorage.setItem('jkh_country', target);
-    localStorage.setItem('jkh_user_selected_country', target);
+    saveCountryPreference(target);
 
     // Auto-navigate between country-scoped URLs
     if (target === 'japan') {

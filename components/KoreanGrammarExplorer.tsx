@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, Volume2, Sparkles, BookOpen, Layers, CheckCircle2, ChevronRight, FileText, Globe, Book } from 'lucide-react';
-import { KOREAN_GRAMMAR_PART1, KOREAN_GRAMMAR_PART2, TOPIK1_L1_GRAMMAR, TOPIK2_L56_GRAMMAR, KoreanGrammarPoint } from '@/lib/korean-grammar-data';
+import { Search, Volume2, Sparkles, BookOpen, Layers, CheckCircle2, ChevronRight, FileText, Globe, Book, Eye, EyeOff } from 'lucide-react';
+import { KOREAN_GRAMMAR_PART1, KOREAN_GRAMMAR_PART2, TOPIK1_L1_GRAMMAR, TOPIK1_L2_GRAMMAR, TOPIK2_L56_GRAMMAR, KoreanGrammarPoint } from '@/lib/korean-grammar-data';
 import { EPS_60_LESSONS_GRAMMAR, EPSLessonGrammar } from '@/lib/korean-eps-syllabus-grammar';
+import { speakText } from '@/lib/tts-player';
 
 interface KoreanGrammarExplorerProps {
   level?: string;
@@ -11,8 +12,33 @@ interface KoreanGrammarExplorerProps {
 
 export const KoreanGrammarExplorer: React.FC<KoreanGrammarExplorerProps> = ({ level }) => {
   const isEPS = level === 'EPS' || level?.startsWith('EPS_');
-  const [activePart, setActivePart] = useState<'EPS_ALL' | 'EPS_L1_15' | 'EPS_L16_30' | 'EPS_L31_45' | 'EPS_L46_60' | 'TOPIK1_L1' | 'TOPIK1_L2' | 'TOPIK2_INTER' | 'TOPIK2_L56' | 'PART1' | 'PART2'>('PART1');
+  const isBasics = level === 'BASICS';
+  const isTopik1 = level === 'TOPIK1_L1' || level === 'TOPIK2';
+  const isTopik2 = level === 'TOPIK3' || level === 'TOPIK4' || level === 'TOPIK2_L5' || level === 'TOPIK2_L6';
+
+  const resolveInitialPart = (): 'EPS_ALL' | 'EPS_L1_15' | 'EPS_L16_30' | 'EPS_L31_45' | 'EPS_L46_60' | 'TOPIK1_L1' | 'TOPIK1_L2' | 'TOPIK2_INTER' | 'TOPIK2_L56' | 'PART1' | 'PART2' => {
+    if (isEPS) return 'EPS_ALL';
+    if (level === 'TOPIK1_L1') return 'TOPIK1_L1';
+    if (level === 'TOPIK2') return 'TOPIK1_L2';
+    if (level === 'TOPIK3' || level === 'TOPIK4') return 'TOPIK2_INTER';
+    if (level === 'TOPIK2_L5' || level === 'TOPIK2_L6') return 'TOPIK2_L56';
+    return 'PART1';
+  };
+
+  const [activePart, setActivePart] = useState<'EPS_ALL' | 'EPS_L1_15' | 'EPS_L16_30' | 'EPS_L31_45' | 'EPS_L46_60' | 'TOPIK1_L1' | 'TOPIK1_L2' | 'TOPIK2_INTER' | 'TOPIK2_L56' | 'PART1' | 'PART2'>(resolveInitialPart);
+  const [basicsAttachFilter, setBasicsAttachFilter] = useState<'ALL' | 'NOUN' | 'VST' | 'ADJ'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [hideMeanings, setHideMeanings] = useState<boolean>(false);
+  const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
+
+  const toggleReveal = (id: string) => {
+    setRevealedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (isEPS) {
@@ -31,14 +57,23 @@ export const KoreanGrammarExplorer: React.FC<KoreanGrammarExplorerProps> = ({ le
   }, [level, isEPS]);
 
   const currentDataset: KoreanGrammarPoint[] = useMemo(() => {
+    if (isBasics) {
+      return KOREAN_GRAMMAR_PART1;
+    }
     if (activePart === 'TOPIK1_L1') {
       return TOPIK1_L1_GRAMMAR.length > 0 ? TOPIK1_L1_GRAMMAR : KOREAN_GRAMMAR_PART1.filter((rule) => rule.id <= 30);
     }
     if (activePart === 'TOPIK1_L2') {
-      return KOREAN_GRAMMAR_PART1.filter((rule) => rule.id >= 31 && rule.id <= 70);
+      return TOPIK1_L2_GRAMMAR.length > 0 ? TOPIK1_L2_GRAMMAR : KOREAN_GRAMMAR_PART1.filter((rule) => rule.id >= 31 && rule.id <= 70);
     }
     if (activePart === 'TOPIK2_INTER') {
-      return [...KOREAN_GRAMMAR_PART1.filter((rule) => rule.id >= 71), ...KOREAN_GRAMMAR_PART2.filter((rule) => rule.id <= 125)];
+      return [
+        ...KOREAN_GRAMMAR_PART1.filter((rule) => rule.id >= 71).map((rule) => ({
+          ...rule,
+          level: 'TOPIK II • 3/4급 Intermediate',
+        })),
+        ...KOREAN_GRAMMAR_PART2.filter((rule) => rule.id <= 125),
+      ];
     }
     if (activePart === 'TOPIK2_L56') {
       return TOPIK2_L56_GRAMMAR.length > 0 ? TOPIK2_L56_GRAMMAR : KOREAN_GRAMMAR_PART2.filter((rule) => rule.id >= 126);
@@ -47,7 +82,7 @@ export const KoreanGrammarExplorer: React.FC<KoreanGrammarExplorerProps> = ({ le
       return KOREAN_GRAMMAR_PART2;
     }
     return KOREAN_GRAMMAR_PART1;
-  }, [activePart]);
+  }, [activePart, isBasics]);
 
   const filteredEPSLessons = useMemo(() => {
     if (!isEPS) return [];
@@ -79,6 +114,9 @@ export const KoreanGrammarExplorer: React.FC<KoreanGrammarExplorerProps> = ({ le
   }, [isEPS, activePart, searchQuery]);
 
   const getSyllabusHeaderInfo = () => {
+    if (isBasics) {
+      return { title: '🌱 Korean Grammar (100) — Noun, VST & Adjective', badge: 'Grammar 100 • Basic to Core', desc: 'All 100 essential Korean grammar rules classified by Noun + Particle, Verb Stem (VST), and Adjective Stem.' };
+    }
     if (isEPS || activePart.startsWith('EPS_')) {
       return { title: '🎯 Official EPS-TOPIK 60-Lesson Workplace Grammar Syllabus', badge: 'EPS-TOPIK Lessons 1–60', desc: 'Strictly 60 workplace grammar rules required for the EPS-TOPIK employment exam.' };
     }
@@ -101,16 +139,35 @@ export const KoreanGrammarExplorer: React.FC<KoreanGrammarExplorerProps> = ({ le
   const headerInfo = getSyllabusHeaderInfo();
 
   const playPronunciation = (text: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'ko-KR';
-      utterance.rate = 0.85;
-      window.speechSynthesis.speak(utterance);
-    }
+    speakText(text, { lang: 'ko-KR', rate: 0.85 });
+  };
+
+  const matchesBasicRuleType = (rule: KoreanGrammarPoint, filter: 'ALL' | 'NOUN' | 'VST' | 'ADJ'): boolean => {
+    if (filter === 'ALL') return true;
+    const isNoun =
+      (rule.id >= 1 && rule.id <= 7) ||
+      rule.id === 9 ||
+      rule.id === 29 ||
+      (rule.id >= 30 && rule.id <= 45) ||
+      rule.id === 83 ||
+      rule.pattern.startsWith('N ') ||
+      rule.pattern.startsWith('N(') ||
+      rule.pattern.startsWith('N₁');
+    if (filter === 'NOUN') return isNoun;
+
+    const p = `${rule.pattern} ${rule.title}`.toLowerCase();
+    const isAdjOnly = [69, 70, 71, 72, 87, 91].includes(rule.id);
+    const isSharedVA = p.includes('v/a') || [86, 90, 92, 95].includes(rule.id);
+
+    if (filter === 'ADJ') return isAdjOnly || isSharedVA;
+    if (filter === 'VST') return !isNoun && !isAdjOnly;
+    return true;
   };
 
   const filteredRules = currentDataset.filter((item) => {
+    if (isBasics && !matchesBasicRuleType(item, basicsAttachFilter)) {
+      return false;
+    }
     if (!searchQuery) return true;
     const q = searchQuery.toLowerCase();
     return (
@@ -198,49 +255,125 @@ export const KoreanGrammarExplorer: React.FC<KoreanGrammarExplorerProps> = ({ le
                 <span>Lessons 46–60 (Work Life & Industry)</span>
               </button>
             </>
-          ) : (
-            /* General / TOPIK Switcher Pills */
+          ) : isBasics ? (
+            /* Basic Grammar Classification Pills (Noun / VST / Adj — NO TOPIK here!) */
+            <>
+              <button
+                onClick={() => { setBasicsAttachFilter('ALL'); setSearchQuery(''); }}
+                className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  basicsAttachFilter === 'ALL' ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
+                }`}
+              >
+                <span>📚 All Basic Rules</span>
+              </button>
+              <button
+                onClick={() => { setBasicsAttachFilter('NOUN'); setSearchQuery(''); }}
+                className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  basicsAttachFilter === 'NOUN' ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
+                }`}
+              >
+                <span>🏷️ Noun + Particle (명사 + 조사)</span>
+              </button>
+              <button
+                onClick={() => { setBasicsAttachFilter('VST'); setSearchQuery(''); }}
+                className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  basicsAttachFilter === 'VST' ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
+                }`}
+              >
+                <span>🏃 VST — Verb Stem (동사 어간)</span>
+              </button>
+              <button
+                onClick={() => { setBasicsAttachFilter('ADJ'); setSearchQuery(''); }}
+                className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  basicsAttachFilter === 'ADJ' ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
+                }`}
+              >
+                <span>✨ Adj — Adjective Stem (형용사 어간)</span>
+              </button>
+            </>
+          ) : isTopik1 ? (
+            /* Strictly TOPIK I Only (No TOPIK II or All 100 Rules) */
             <>
               <button
                 onClick={() => { setActivePart('TOPIK1_L1'); setSearchQuery(''); }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 ${
-                  activePart === 'TOPIK1_L1' ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-400 hover:text-white bg-slate-800/80'
+                className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  activePart === 'TOPIK1_L1' ? 'bg-violet-600 text-white border-violet-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
                 }`}
               >
-                <span>⭐ TOPIK 1급</span>
+                <span>⭐ TOPIK I — Level 1 (1급)</span>
+              </button>
+              <button
+                onClick={() => { setActivePart('TOPIK1_L2'); setSearchQuery(''); }}
+                className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  activePart === 'TOPIK1_L2' ? 'bg-indigo-600 text-white border-indigo-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
+                }`}
+              >
+                <span>⭐⭐ TOPIK I — Level 2 (2급)</span>
+              </button>
+            </>
+          ) : isTopik2 ? (
+            /* Strictly TOPIK II Only (No TOPIK I or All 100 Rules) */
+            <>
+              <button
+                onClick={() => { setActivePart('TOPIK2_INTER'); setSearchQuery(''); }}
+                className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  activePart === 'TOPIK2_INTER' ? 'bg-cyan-600 text-white border-cyan-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
+                }`}
+              >
+                <span>🥉 TOPIK II — 3/4급 Intermediate</span>
+              </button>
+              <button
+                onClick={() => { setActivePart('TOPIK2_L56'); setSearchQuery(''); }}
+                className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  activePart === 'TOPIK2_L56' ? 'bg-amber-600 text-white border-amber-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
+                }`}
+              >
+                <span>🏆 TOPIK II — 5/6급 Advanced</span>
+              </button>
+            </>
+          ) : (
+            /* Standalone Fallback Switcher */
+            <>
+              <button
+                onClick={() => { setActivePart('TOPIK1_L1'); setSearchQuery(''); }}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  activePart === 'TOPIK1_L1' ? 'bg-violet-600 text-white border-violet-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
+                }`}
+              >
+                <span>⭐ TOPIK I — Level 1 (1급)</span>
               </button>
 
               <button
                 onClick={() => { setActivePart('TOPIK1_L2'); setSearchQuery(''); }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 ${
-                  activePart === 'TOPIK1_L2' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white bg-slate-800/80'
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  activePart === 'TOPIK1_L2' ? 'bg-indigo-600 text-white border-indigo-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
                 }`}
               >
-                <span>⭐⭐ TOPIK 2급</span>
+                <span>⭐⭐ TOPIK I — Level 2 (2급)</span>
               </button>
 
               <button
                 onClick={() => { setActivePart('TOPIK2_INTER'); setSearchQuery(''); }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 ${
-                  activePart === 'TOPIK2_INTER' ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-400 hover:text-white bg-slate-800/80'
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  activePart === 'TOPIK2_INTER' ? 'bg-cyan-600 text-white border-cyan-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
                 }`}
               >
-                <span>🥉 TOPIK 3/4급</span>
+                <span>🥉 TOPIK II — 3/4급</span>
               </button>
 
               <button
                 onClick={() => { setActivePart('TOPIK2_L56'); setSearchQuery(''); }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 ${
-                  activePart === 'TOPIK2_L56' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-400 hover:text-white bg-slate-800/80'
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  activePart === 'TOPIK2_L56' ? 'bg-amber-600 text-white border-amber-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
                 }`}
               >
-                <span>🏆 TOPIK 5/6급</span>
+                <span>🏆 TOPIK II — 5/6급</span>
               </button>
 
               <button
                 onClick={() => { setActivePart('PART1'); setSearchQuery(''); }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 ${
-                  activePart === 'PART1' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-400 hover:text-white bg-slate-800/80'
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  activePart === 'PART1' ? 'bg-teal-600 text-white border-teal-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
                 }`}
               >
                 <span>📖 All 100 Rules</span>
@@ -250,14 +383,33 @@ export const KoreanGrammarExplorer: React.FC<KoreanGrammarExplorerProps> = ({ le
         </div>
       </div>
 
-      {/* Rules Count Header */}
-      <div className="flex items-center justify-between px-2">
-        <span className="text-xs font-bold text-slate-400">
+      {/* Rules Count Header + Hide Meanings Toggle */}
+      <div className="flex items-center justify-between px-2 gap-2 flex-wrap">
+        <span className="text-xs font-bold text-slate-600">
           Showing {isEPS ? filteredEPSLessons.length : filteredRules.length} {isEPS ? 'Official EPS Chapters' : 'Syllabus Grammar Rules'}
         </span>
-        <span className="text-[11px] font-black text-emerald-400 bg-emerald-950/80 border border-emerald-500/30 px-3 py-1 rounded-full">
-          {headerInfo.badge}
-        </span>
+        <div className="flex items-center gap-2">
+          {!isEPS && (
+            <button
+              type="button"
+              onClick={() => {
+                setHideMeanings((prev) => !prev);
+                setRevealedIds(new Set());
+              }}
+              className={`text-xs font-extrabold flex items-center gap-1.5 cursor-pointer px-2.5 py-1 rounded-xl border transition-all ${
+                hideMeanings
+                  ? 'bg-amber-100 text-amber-950 border-amber-300 shadow-2xs'
+                  : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'
+              }`}
+            >
+              {hideMeanings ? <EyeOff className="w-3.5 h-3.5 text-amber-800" /> : <Eye className="w-3.5 h-3.5 text-slate-600" />}
+              <span>{hideMeanings ? 'Meanings Hidden' : 'Hide Meanings'}</span>
+            </button>
+          )}
+          <span className="text-[11px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+            {headerInfo.badge}
+          </span>
+        </div>
       </div>
 
       {/* Rules List (Compact Book Page 2-Column Grid Layout) */}
@@ -303,7 +455,43 @@ export const KoreanGrammarExplorer: React.FC<KoreanGrammarExplorerProps> = ({ le
                       🎯 Formal HRD Grammar starts from Lesson 6 (입니다 / 입니까?)
                     </div>
                   </div>
-                ) : (
+                ) : isBasics ? (
+            /* Basic Grammar Classification Pills (Noun / VST / Adj — NO TOPIK here!) */
+            <>
+              <button
+                onClick={() => { setBasicsAttachFilter('ALL'); setSearchQuery(''); }}
+                className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  basicsAttachFilter === 'ALL' ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
+                }`}
+              >
+                <span>📚 All Basic Rules</span>
+              </button>
+              <button
+                onClick={() => { setBasicsAttachFilter('NOUN'); setSearchQuery(''); }}
+                className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  basicsAttachFilter === 'NOUN' ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
+                }`}
+              >
+                <span>🏷️ Noun + Particle (명사 + 조사)</span>
+              </button>
+              <button
+                onClick={() => { setBasicsAttachFilter('VST'); setSearchQuery(''); }}
+                className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  basicsAttachFilter === 'VST' ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
+                }`}
+              >
+                <span>🏃 VST — Verb Stem (동사 어간)</span>
+              </button>
+              <button
+                onClick={() => { setBasicsAttachFilter('ADJ'); setSearchQuery(''); }}
+                className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer shrink-0 border ${
+                  basicsAttachFilter === 'ADJ' ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs' : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
+                }`}
+              >
+                <span>✨ Adj — Adjective Stem (형용사 어간)</span>
+              </button>
+            </>
+          ) : (
                   <>
                     {/* Grammar Point 1 */}
                     {item.grammarPoint1 && (
@@ -407,17 +595,39 @@ export const KoreanGrammarExplorer: React.FC<KoreanGrammarExplorerProps> = ({ le
                   )}
                 </div>
 
-                {/* Dual Explanations: English & Nepali */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-0.5">
-                    <span className="text-[9px] font-black uppercase tracking-wide text-cyan-800 block">🇬🇧 English</span>
-                    <p className="text-slate-800 font-medium leading-relaxed font-sans text-[11px]">{rule.explanationEnglish}</p>
+                {/* Dual Explanations: English & Nepali (Hideable) */}
+                {hideMeanings && !revealedIds.has(`rule-${rule.id}`) ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleReveal(`rule-${rule.id}`)}
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-extrabold text-slate-800 inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Show Explanation</span>
+                  </button>
+                ) : (
+                  <div className="space-y-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-0.5">
+                        <span className="text-[9px] font-black uppercase tracking-wide text-cyan-800 block">🇬🇧 English</span>
+                        <p className="text-slate-800 font-medium leading-relaxed font-sans text-[11px]">{rule.explanationEnglish}</p>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-0.5">
+                        <span className="text-[9px] font-black uppercase tracking-wide text-amber-900 block">🇳🇵 नेपाली</span>
+                        <p className="text-amber-900 font-bold leading-relaxed text-[11px]">{rule.explanationNepali}</p>
+                      </div>
+                    </div>
+                    {hideMeanings && (
+                      <button
+                        type="button"
+                        onClick={() => toggleReveal(`rule-${rule.id}`)}
+                        className="text-[10px] text-slate-400 hover:underline cursor-pointer"
+                      >
+                        (hide explanation)
+                      </button>
+                    )}
                   </div>
-                  <div className="p-2.5 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-0.5">
-                    <span className="text-[9px] font-black uppercase tracking-wide text-amber-900 block">🇳🇵 नेपाली</span>
-                    <p className="text-amber-900 font-bold leading-relaxed text-[11px]">{rule.explanationNepali}</p>
-                  </div>
-                </div>
+                )}
 
                 {/* Example Sentences */}
                 {rule.examples && rule.examples.length > 0 && (
@@ -426,9 +636,11 @@ export const KoreanGrammarExplorer: React.FC<KoreanGrammarExplorerProps> = ({ le
                       Examples (उदाहरणहरू):
                     </span>
                     <div className="space-y-1.5">
-                      {rule.examples.map((ex, eIdx) => (
-                        <div key={eIdx} className="p-2.5 rounded-xl bg-amber-50/30 border border-slate-200/80 space-y-1 text-xs">
-                          <div className="flex items-start justify-between gap-2">
+                      {rule.examples.map((ex, eIdx) => {
+                        const exId = `rule-${rule.id}-ex-${eIdx}`;
+                        const exHidden = hideMeanings && !revealedIds.has(exId);
+                        return (
+                          <div key={eIdx} className="p-2.5 rounded-xl bg-amber-50/30 border border-slate-200/80 space-y-1.5 text-xs">
                             <div>
                               <div className="text-sm font-black text-slate-900 font-kr leading-snug">
                                 {ex.target}
@@ -439,20 +651,42 @@ export const KoreanGrammarExplorer: React.FC<KoreanGrammarExplorerProps> = ({ le
                                 </div>
                               )}
                             </div>
-                            <button
-                              onClick={() => playPronunciation(ex.target)}
-                              className="p-1.5 rounded-lg bg-white hover:bg-emerald-600 text-slate-600 hover:text-white transition-all border border-slate-200 cursor-pointer flex-shrink-0 shadow-xs"
-                              title="Listen audio"
-                            >
-                              <Volume2 className="w-3.5 h-3.5" />
-                            </button>
+                            <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60">
+                              {exHidden ? (
+                                <button
+                                  type="button"
+                                  onClick={() => toggleReveal(exId)}
+                                  className="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-[10px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <Eye className="w-3 h-3" />
+                                  <span>Meaning</span>
+                                </button>
+                              ) : (
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-[11px] min-w-0 flex-1">
+                                  <span className="text-slate-800 font-medium">🇬🇧 {ex.english}</span>
+                                  <span className="text-amber-900 font-bold">🇳🇵 {ex.nepali}</span>
+                                  {hideMeanings && (
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleReveal(exId)}
+                                      className="text-[10px] text-slate-400 hover:underline cursor-pointer"
+                                    >
+                                      (hide)
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                              <button
+                                onClick={() => playPronunciation(ex.target)}
+                                className="p-1.5 rounded-lg bg-white hover:bg-emerald-600 text-slate-600 hover:text-white transition-all border border-slate-200 cursor-pointer flex-shrink-0 shadow-xs"
+                                title="Listen audio"
+                              >
+                                <Volume2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           </div>
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] pt-1 border-t border-slate-200/60">
-                            <span className="text-slate-800 font-medium">🇬🇧 {ex.english}</span>
-                            <span className="text-amber-900 font-bold">🇳🇵 {ex.nepali}</span>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}

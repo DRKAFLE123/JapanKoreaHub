@@ -6,6 +6,7 @@ import { getAuthUser, getMarkedUnknownWords, isWordMarked, toggleMarkedWord, rec
 import SignupGate from '@/components/gates/SignupGate';
 import AuthSheet from '@/components/auth/AuthSheet';
 import { useTranslation } from '@/lib/i18n/LanguageContext';
+import { speakText } from '@/lib/tts-player';
 
 export interface KoreanFlashcardCardProps {
   currentLevel?: KoreanVocabItem['level'];
@@ -101,12 +102,7 @@ export const KoreanFlashcardCard: React.FC<KoreanFlashcardCardProps> = ({
 
   const playAudio = () => {
     if (!currentItem) return;
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(currentItem.word);
-      utterance.lang = 'ko-KR';
-      window.speechSynthesis.speak(utterance);
-    }
+    speakText(currentItem.word, { lang: 'ko-KR', rate: 0.85 });
   };
 
   const handleNext = () => {
@@ -131,7 +127,7 @@ export const KoreanFlashcardCard: React.FC<KoreanFlashcardCardProps> = ({
 
   const handleAdvanceLevel = () => {
     setShowAdvanceModal(false);
-    const levels: KoreanVocabItem['level'][] = ['EPS', 'TOPIK2', 'TOPIK3', 'TOPIK4'];
+    const levels: KoreanVocabItem['level'][] = ['EPS', 'TOPIK1_L1', 'TOPIK2', 'TOPIK3', 'TOPIK4'];
     const idx = levels.indexOf(selectedLevel);
     if (idx < levels.length - 1) {
       setSelectedLevel(levels[idx + 1]);
@@ -197,24 +193,30 @@ export const KoreanFlashcardCard: React.FC<KoreanFlashcardCardProps> = ({
       {/* Level Selector Bar (Only show if not locked) */}
       {!hideLevelSelector && !currentLevel && (
         <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 shadow-xs flex items-center justify-between gap-3">
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl sm:rounded-2xl border border-slate-200 w-full justify-around">
-            {(['EPS', 'TOPIK2', 'TOPIK3', 'TOPIK4'] as const).map((lvl) => (
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl sm:rounded-2xl border border-slate-200 w-full justify-around overflow-x-auto">
+            {([
+              { id: 'TOPIK1_L1', label: 'TOPIK I L1' },
+              { id: 'TOPIK2', label: 'TOPIK I L2' },
+              { id: 'TOPIK3', label: 'TOPIK II L3' },
+              { id: 'TOPIK4', label: 'TOPIK II L4' },
+              { id: 'EPS', label: 'EPS' },
+            ] as const).map((lvl) => (
               <button
-                key={lvl}
+                key={lvl.id}
                 onClick={() => {
-                  setSelectedLevel(lvl);
+                  setSelectedLevel(lvl.id);
                   setSelectedLesson('ALL');
                   setCurrentIndex(0);
                   setShowAdvanceModal(false);
                   setIsFlipped(false);
                 }}
-                className={`flex-1 py-1.5 rounded-lg sm:rounded-xl text-xs font-black transition-all ${
-                  selectedLevel === lvl
+                className={`flex-1 py-1.5 px-2 rounded-lg sm:rounded-xl text-xs font-black transition-all whitespace-nowrap cursor-pointer ${
+                  selectedLevel === lvl.id
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {lvl}
+                {lvl.label}
               </button>
             ))}
           </div>

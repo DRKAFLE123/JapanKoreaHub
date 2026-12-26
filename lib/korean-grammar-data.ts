@@ -276,6 +276,76 @@ export const KOREAN_GRAMMAR_PART1: KoreanGrammarPoint[] = [
       28: { title: '28. Giving Favors: -아/어 주다 [드리다]', pattern: 'V stem + 아/어 주다', en: 'Expresses doing an action for someone else\'s benefit.', np: 'कसैको निम्ति काम गरिदिनु जनाउँछ।', target: '문 문을 열어 주세요.', rom: 'Muneul yeoreo juseoyo.', exEn: 'Please open the door for me.', exNp: 'कृपया ढोका खोलिदिनुहोस्।' },
       29: { title: '29. Time Point / Duration: -때 / -(으)ㄹ 때', pattern: 'N + 때 / V stem + (으)ㄹ 때', en: 'Refers to the time when an event occurs.', np: 'कुनै समय वा घटना घटेको बेला जनाउँछ।', target: '어릴 때 한국어를 배웠어요.', rom: 'Eoril ttae hangugeoreul baewosseoyo.', exEn: 'I learned Korean when I was young.', exNp: 'सानो छँदा कोरियाली भाषा सिकेँ।' },
       30: { title: '30. Noun Connecting: -하고 / -이랑 / -와/과', pattern: 'N + 하고/이랑/와/과', en: 'Connects nouns together ("and" / "with").', np: 'वस्तु वा व्यक्तिलाई जोड्न प्रयोग गरिन्छ (र / सँग)।', target: '친구하고 영화관에 가요.', rom: 'Chinguhago yeonghwagwane gayo.', exEn: 'I go to the cinema with a friend.', exNp: 'साथीसँग हलमा जान्छु।' },
+      31: { title: '31. Noun Negation: N + -이/가 아니에요', pattern: 'N(받침 O) + 이 아니에요 / N(받침 X) + 가 아니에요', en: 'States that a noun is not something ("is not / am not").', np: 'कुनै नाम "होइन" भनी नकार जनाउन प्रयोग गरिन्छ।', target: '저는 선생님이 아니에요.', rom: 'Jeoneun seonsaengnimi anieyo.', exEn: 'I am not a teacher.', exNp: 'म शिक्षक होइनँ।' },
+      32: { title: '32. Also / Too Particle: N + 도', pattern: 'N + 도', en: 'Means "also" or "too"; replaces subject/topic/object markers.', np: '"पनि" अर्थ दिन्छ र 은/는/이/가/을/를 को सट्टामा लाग्छ।', target: '저도 학생이에요.', rom: 'Jeodo haksaengieyo.', exEn: 'I am a student too.', exNp: 'म पनि विद्यार्थी हुँ।' },
+      33: { title: '33. Only Particle: N + 만', pattern: 'N + 만', en: 'Limits the noun to "only" or "just".', np: 'कुनै कुरा "मात्र / मात्रै" भनी सीमित गर्दा प्रयोग हुन्छ।', target: '물만 마셔요.', rom: 'Mulman masyeoyo.', exEn: 'I drink only water.', exNp: 'म पानी मात्र पिउँछु।' },
+      34: { title: '34. Means & Direction: N + -(으)로', pattern: 'N(받침 O) + 으로 / N(받침 X वा ㄹ) + 로', en: 'Indicates means of transport, tool, language, or direction ("by / toward").', np: 'यातायातको साधन, औजार वा दिशा (द्वारा / तिर) जनाउन लाग्छ।', target: '버스로 회사에 가요.', rom: 'Beoseuro hoesae gayo.', exEn: 'I go to the company by bus.', exNp: 'बसद्वारा कम्पनी जान्छु।' },
+      35: { title: '35. Time Range: N + 부터 ~ N + 까지', pattern: 'Time₁ + 부터 ~ Time₂ + 까지', en: 'Indicates starting point and ending point in time ("from ... until ...").', np: 'समयको सुरुवात ("देखि") र अन्त्य ("सम्म") जनाउन प्रयोग हुन्छ।', target: '9시부터 6시까지 일해요.', rom: 'Ahop sibuteo yeoseot sikkaji ilhaeyo.', exEn: 'I work from 9 to 6.', exNp: '९ बजेदेखि ६ बजेसम्म काम गर्छु।' },
+      36: { title: '36. Place Range: N + 에서 ~ N + 까지', pattern: 'Place₁ + 에서 ~ Place₂ + 까지', en: 'Indicates distance or route from one place to another ("from ... to ...").', np: 'एउटा स्थान "देखि" अर्को स्थान "सम्म" को दूरी जनाउँछ।', target: '집에서 학교까지 걸어가요.', rom: 'Jibeseo hakgyokkaji georeogayo.', exEn: 'I walk from home to school.', exNp: 'घरदेखि विद्यालयसम्म हिँडेर जान्छु।' },
+      37: { title: '37. Recipient Particle: N + 에게 / 한테 / 께', pattern: 'Person + 에게 (लिखित) / 한테 (बोलचाल) / 께 (आदर)', en: 'Marks the recipient of an action ("to someone").', np: 'कसैलाई ("लाई") केही दिँदा वा भन्दा प्रयोग गरिन्छ।', target: '친구한테 선물을 줬어요.', rom: 'Chinguhante seonmureul jwosseoyo.', exEn: 'I gave a gift to my friend.', exNp: 'साथीलाई उपहार दिएँ।' },
+      38: { title: '38. Source from Person: N + 에게서 / 한테서', pattern: 'Person + 에게서 / 한테서', en: 'Indicates receiving something or learning from a person ("from someone").', np: 'कुनै व्यक्ति "बाट" केही पाउँदा वा सिक्दा प्रयोग हुन्छ।', target: '선생님한테서 한국어를 배워요.', rom: 'Seonsaengnimhanteseo hangugeoreul baewoyo.', exEn: 'I learn Korean from the teacher.', exNp: 'शिक्षकबाट कोरियाली भाषा सिक्छु।' },
+      39: { title: '39. Possessive Particle: N + 의', pattern: 'N₁ + 의 + N₂', en: 'Indicates possession or belonging ("of / ’s"), often pronounced [에].', np: 'स्वामित्व वा सम्बन्ध ("को / का / की") जनाउँछ।', target: '이것은 친구의 가방이에요.', rom: 'Igeoseun chingu-e gabangieyo.', exEn: 'This is my friend’s bag.', exNp: 'यो साथीको झोला हो।' },
+      40: { title: '40. Comparison Particle: N + 보다', pattern: 'N₁ + 이/가 N₂ + 보다 + Adj', en: 'Compares two things ("more than ...").', np: 'दुई वस्तु वा अवस्थाको तुलना ("भन्दा") गर्न प्रयोग हुन्छ।', target: '비행기가 기차보다 빨라요.', rom: 'Bihaenggiga gichaboda ppallayo.', exEn: 'An airplane is faster than a train.', exNp: 'हवाईजहाज रेलभन्दा छिटो छ।' },
+      41: { title: '41. Choice / Approximation: N + (이)나', pattern: 'N(받침 O) + 이나 / N(받침 X) + 나', en: 'Means "or" between nouns, or "as many as / just".', np: 'नामहरूबीच "वा / अथवा" भन्न प्रयोग गरिन्छ।', target: '커피나 차를 마실래요?', rom: 'Keopina chareul masillaeyo?', exEn: 'Would you like coffee or tea?', exNp: 'कफी वा चिया पिउनुहुन्छ?' },
+      42: { title: '42. Similarity Particle: N + 처럼 / 같이', pattern: 'N + 처럼 / N + 같이', en: 'Compares an action or quality to a noun ("like / as").', np: 'कुनै कुरा "जस्तै / सरह" छ भनी उदाहरण दिँदा लाग्छ।', target: '한국 사람처럼 말을 잘해요.', rom: 'Hanguk saramcheoreom mareul jalhaeyo.', exEn: 'You speak well like a Korean person.', exNp: 'कोरियाली मान्छे जस्तै राम्ररी बोल्नुहुन्छ।' },
+      43: { title: '43. Nothing But: N + 밖에 + Negative', pattern: 'N + 밖에 + 없어요 / 안 V', en: 'Means "only / nothing other than" and always pairs with a negative verb.', np: '"बाहेक अरू छैन / मात्र" अर्थ दिन्छ र पछाडि सधैँ नकार आउँछ।', target: '교실에 한 명밖에 없어요.', rom: 'Gyosire han myeongbakke eopseoyo.', exEn: 'There is only one person in the classroom.', exNp: 'कक्षामा एक जना मात्र (एक जना बाहेक कोही) छैन।' },
+      44: { title: '44. Each / Every: N + 마다', pattern: 'N + 마다', en: 'Means "each" or "every" (day, weekend, person).', np: '"हरेक / प्रत्येक" अर्थ जनाउन समय वा नाम पछि लाग्छ।', target: '날마다 운동해요.', rom: 'Nalmada undonghaeyo.', exEn: 'I exercise every day.', exNp: 'हरेक दिन व्यायाम गर्छु।' },
+      45: { title: '45. Topic of Speaking / About: N + 에 대해(서)', pattern: 'N + 에 대해(서)', en: 'Means "about / regarding" a topic or subject.', np: 'कुनै विषयको "बारेमा" कुरा गर्दा प्रयोग हुन्छ।', target: '한국 문화에 대해서 배워요.', rom: 'Hanguk munhwae daehaeseo baewoyo.', exEn: 'I learn about Korean culture.', exNp: 'कोरियाली संस्कृतिको बारेमा सिक्छु।' },
+      46: { title: '46. Present Progressive: V + -고 있다', pattern: 'V stem + 고 있어요', en: 'Describes an action currently in progress ("am/is/are -ing").', np: 'अहिले चलिरहेको काम ("... गरिरहेको छु") जनाउँछ।', target: '지금 저녁을 먹고 있어요.', rom: 'Jigeum jeonyeogeul meokgo isseoyo.', exEn: 'I am eating dinner right now.', exNp: 'म अहिले बेलुकाको खाना खाँदैछु।' },
+      47: { title: '47. Future Will / Conjecture: V/A + -겠어요', pattern: 'V/A stem + 겠어요', en: 'Expresses speaker’s intention, polite assumption, or set phrases.', np: 'इच्छा, अनुमान ("होला / गर्नेछु") वा विनम्रता व्यक्त गर्दछ।', target: '맛있겠어요!', rom: 'Masitgesseoyo!', exEn: 'That looks delicious!', exNp: 'मीठो होला जस्तो छ!' },
+      48: { title: '48. Intention / Plan: V + -(으)려고 하다', pattern: 'V stem(받침 O) + 으려고 해요 / (받침 X, ㄹ) + 려고 해요', en: 'Expresses a plan or intention ("intend to / planning to").', np: 'कुनै काम गर्ने "विचार / योजना" व्यक्त गर्दछ।', target: '내일 친구를 만나려고 해요.', rom: 'Naeil chingureul mannaryeogo haeyo.', exEn: 'I am planning to meet a friend tomorrow.', exNp: 'भोलि साथीलाई भेट्ने विचार गर्दैछु।' },
+      49: { title: '49. Formal Let’s: V + -(으)ㅂ시다', pattern: 'V stem(받침 O) + 읍시다 / (받침 X, ㄹ) + ㅂ시다', en: 'Formal suggestion meaning "Let’s do something together".', np: 'सबै मिलेर गरौँ भनी औपचारिक प्रस्ताव ("... गरौँ") राख्दा लाग्छ।', target: '내일 같이 점심을 먹읍시다.', rom: 'Naeil gachi jeomsimeul meogeupsida.', exEn: 'Let’s eat lunch together tomorrow.', exNp: 'भोलि सँगै दिउँसोको खाना खाऔँ।' },
+      50: { title: '50. Honorific Command: V + -(으)십시오', pattern: 'V stem(받침 O) + 으십시오 / (받침 X, ㄹ) + 십시오', en: 'Very formal polite imperative ("Please do ...").', np: 'अत्यन्त औपचारिक अनुरोध वा सूचना ("कृपया ... गर्नुहोस्") मा लाग्छ।', target: '여기로 들어오십시오.', rom: 'Yeogiro deureoosipsio.', exEn: 'Please come in this way.', exNp: 'कृपया यताबाट भित्र आउनुहोस्।' },
+      51: { title: '51. In the Middle Of: V + -는 중이다 / N + 중이다', pattern: 'V stem + 는 중이에요 / N + 중이에요', en: 'Emphasizes being in the middle of an ongoing activity.', np: 'कुनै काम चलिरहेको "बीचमा छु / गर्दैछु" भन्न लाग्छ।', target: '지금 회의 중이에요.', rom: 'Jigeum hoeui jungieyo.', exEn: 'I am in a meeting right now.', exNp: 'अहिले म बैठकमा (मीटिङको क्रममा) छु।' },
+      52: { title: '52. Complete Action: V + -아/어 버리다', pattern: 'V stem + 아/어/해 버렸어요', en: 'Shows an action happened completely, often with relief or regret.', np: 'कुनै काम पूरै सकिएको ("गरेर छोडेँ / सकियो") भावना देखाउँछ।', target: '열쇠를 잃어버렸어요.', rom: 'Yeolsoereul ireobeoryeosseoyo.', exEn: 'I completely lost my key.', exNp: 'मैले साँचो हराएँ।' },
+      53: { title: '53. Do in Advance / Keep State: V + -아/어 놓다 [두다]', pattern: 'V stem + 아/어 놓아요 / 두어요', en: 'Completes an action beforehand and leaves the result ready.', np: 'पहिले नै काम गरेर तयार "राख्नु" अर्थ दिन्छ।', target: '창문을 열어 놓았어요.', rom: 'Changmuneul yeoreo noasseoyo.', exEn: 'I left the window open.', exNp: 'मैले झ्याल खोलेर राखेको छु।' },
+      54: { title: '54. Turn Out / Come To: V + -게 되다', pattern: 'V/A stem + 게 되었어요', en: 'Indicates a change of situation or outcome beyond direct control.', np: 'कुनै परिस्थितिमा "... हुन पुग्यो / मौका मिल्यो" जनाउँछ।', target: '한국에서 일하게 되었어요.', rom: 'Hangugeseo ilhage doeeosseoyo.', exEn: 'I ended up working in Korea.', exNp: 'म कोरियामा काम गर्ने भएँ।' },
+      55: { title: '55. After Doing: V + -(으)ㄴ 후에 / N + 후에', pattern: 'V stem + (으)ㄴ 후에 / N + 후에', en: 'Expresses sequence ("After doing X, I do Y").', np: 'एउटा काम गरिसके "पछि" अर्को काम गर्दा लाग्छ।', target: '밥을 먹은 후에 약을 먹어요.', rom: 'Babeul meogeun hue yageul meogeoyo.', exEn: 'I take medicine after eating a meal.', exNp: 'खाना खाएपछि औषधी खान्छु।' },
+      56: { title: '56. Before Doing: V + -기 전에 / N + 전에', pattern: 'V stem + 기 전에 / N + 전에', en: 'Indicates an action happens "before" another event.', np: 'कुनै काम गर्नु "भन्दा पहिले / अगाडि" अर्थ दिन्छ।', target: '자기 전에 이를 닦아요.', rom: 'Jagi jeone ireul dakkayo.', exEn: 'I brush my teeth before sleeping.', exNp: 'सुत्नुअघि दाँत माझ्छु।' },
+      57: { title: '57. During / While: V + -는 동안에 / N + 동안', pattern: 'V stem + 는 동안(에) / Time + 동안', en: 'Indicates a duration of time while another action occurs ("during / while").', np: 'कुनै समयावधि वा काम भइरहेको "बेलामा / भरि" जनाउँछ।', target: '방학 동안 여행할 거예요.', rom: 'Banghak dongan yeohaenghal geoyeyo.', exEn: 'I will travel during vacation.', exNp: 'बिदाको अवधिमा यात्रा गर्नेछु।' },
+      58: { title: '58. Right After Finishing: V + -고 나서', pattern: 'V stem + 고 나서', en: 'Shows one action finishes completely before the next begins.', np: 'पहिलो काम पूरा सकेर अनि दोस्रो काम गर्दा लाग्छ।', target: '숙제를 하고 나서 놀아요.', rom: 'Sukjereul hago naseo norayo.', exEn: 'I play after finishing my homework.', exNp: 'गृहकार्य सकेपछि खेल्छु।' },
+      59: { title: '59. Action Shift: V + -다가', pattern: 'V stem + 다가', en: 'Indicates interruption or switch from one action to another.', np: 'एउटा काम गर्दागर्दै बीचमै अर्को काम सुरु हुँदा प्रयोग हुन्छ।', target: '학교에 가다가 친구를 만났어요.', rom: 'Hakgyoe gadaga chingureul mannasseoyo.', exEn: 'On the way to school, I met my friend.', exNp: 'स्कुल जाँदाजाँदै साथीलाई भेटेँ।' },
+      60: { title: '60. Reason (Command Allowed): V/A + -(으)니까', pattern: 'V/A stem(받침 O) + 으니까 / (받침 X, ㄹ) + 니까', en: 'States a reason; unlike -아/어서, it works with commands & suggestions.', np: 'कारण ("... भएकोले / हुनाले") बताउँछ; आदेश (-세요) सँग पनि मिल्छ।', target: '추우니까 창문을 닫으세요.', rom: 'Chuunikka changmuneul dadeuseyo.', exEn: 'Since it is cold, please close the window.', exNp: 'जाडो भएकोले कृपया झ्याल बन्द गर्नुहोस्।' },
+      61: { title: '61. Strong Reason: V/A + -기 때문에 / N + 때문에', pattern: 'V/A stem + 기 때문에 / N + 때문에', en: 'Clearly states cause or reason ("because of ...").', np: '"... को कारणले" भनी स्पष्ट कारण देखाउन प्रयोग हुन्छ।', target: '비 때문에 집에 있어요.', rom: 'Bi ttaemune jibe isseoyo.', exEn: 'I am at home because of the rain.', exNp: 'वर्षाको कारणले घरमा छु।' },
+      62: { title: '62. Background / Contrast: V + -는데 / A + -(으)ㄴ데', pattern: 'V + 는데 / A + (으)ㄴ데 / N + 인데', en: 'Sets background context or introduces a gentle contrast ("and / but").', np: 'वाक्यको पृष्ठभूमि बताउन वा नरम विरोधाभास देखाउन लाग्छ।', target: '한국어는 재미있는데 좀 어려워요.', rom: 'Hangugeoneun jaemiissneunde jom eoryeowoyo.', exEn: 'Korean is interesting, though a bit difficult.', exNp: 'कोरियाली रमाइलो छ तर अलिकति गाह्रो छ।' },
+      63: { title: '63. Explaining Why: V/A + -거든요', pattern: 'V/A stem + 거든요', en: 'Used when answering with a reason the listener didn’t know ("because you see").', np: 'सुन्ने व्यक्तिलाई नयाँ कारण स्पष्ट पार्दा ("किनभने ...") लाग्छ।', target: '내일은 바빠요. 시험이 있거든요.', rom: 'Naeireun bappayo. Siheomi itgeodeunyo.', exEn: 'I’m busy tomorrow, because I have an exam.', exNp: 'भोलि व्यस्त छु, किनभने परीक्षा छ।' },
+      64: { title: '64. Shared Knowledge: V/A + -잖아요', pattern: 'V/A stem + 잖아요', en: 'Reminds the listener of something both already know ("you know...").', np: 'दुवैलाई पहिले नै थाहा भएको कुरा सम्झाउँदा ("थाहा छ नि...") लाग्छ।', target: '오늘은 주말이잖아요.', rom: 'Oneureun jumarijanayo.', exEn: 'Today is the weekend, you know!', exNp: 'आज सप्ताहन्त (बिदा) हो नि त!' },
+      65: { title: '65. Almost Happened: V + -(으)ㄹ 뻔하다', pattern: 'V stem + (으)ㄹ 뻔했어요', en: 'Expresses a close call that nearly happened ("almost did").', np: 'कुनै घटना "हुन आँटेको थियो / झन्डै भयो" भन्न लाग्छ।', target: '늦잠을 자서 지각할 뻔했어요.', rom: 'Neutjameul jaseo jigakal ppeonhaesseoyo.', exEn: 'I overslept and almost got late.', exNp: 'ढिलो सुतेकाले झन्डै ढिला भएँ।' },
+      66: { title: '66. Present Noun Modifier: V + -는 N', pattern: 'V stem + 는 + Noun', en: 'Modifies a noun with an ongoing or habitual verb ("the N that does...").', np: 'क्रियालाई नामको विशेषण बनाउँदा ("... गर्ने मान्छे/वस्तु") लाग्छ।', target: '제가 좋아하는 음식이에요.', rom: 'Jega joahaneun eumsigieyo.', exEn: 'This is the food that I like.', exNp: 'यो मलाई मन पर्ने खाना हो।' },
+      67: { title: '67. Past Noun Modifier: V + -(으)ㄴ N', pattern: 'V stem + (으)ㄴ + Noun', en: 'Modifies a noun with a completed past verb ("the N that did...").', np: 'बितेको कामसँग नाम जोड्दा ("... गरेको किताब/खाना") लाग्छ।', target: '어제 읽은 책이 재미있어요.', rom: 'Eoje ilgeun chaegi jaemiisseoyo.', exEn: 'The book I read yesterday is interesting.', exNp: 'हिजो पढेको किताब रमाइलो छ।' },
+      68: { title: '68. Future Noun Modifier: V + -(으)ㄹ N', pattern: 'V stem + (으)ㄹ + Noun', en: 'Modifies a noun with a future/planned action ("the N to do...").', np: 'भविष्यमा गरिने कामसँग नाम जोड्दा ("... गर्ने समय/काम") लाग्छ।', target: '내일 만날 친구예요.', rom: 'Naeil mannal chinguyeyo.', exEn: 'That is the friend I will meet tomorrow.', exNp: 'भोलि भेट्ने साथी हो।' },
+      69: { title: '69. Adjective Modifying Noun: A + -(으)ㄴ N', pattern: 'A stem(받침 O) + 은 N / (받침 X, ㄹ) + ㄴ N', en: 'Turns an adjective into a modifier directly before a noun ("good/big N").', np: 'विशेषणलाई नामको अगाडि राखेर गुण बताउँदा ("राम्रो/ठूलो...") लाग्छ।', target: '예쁜 꽃을 샀어요.', rom: 'Yeppeun kkocheul sasseoyo.', exEn: 'I bought pretty flowers.', exNp: 'मैले सुन्दर फूल किनेँ।' },
+      70: { title: '70. Become Adjective: A + -아/어지다', pattern: 'A stem + 아/어/해져요', en: 'Expresses a gradual change of state ("become more Adj").', np: 'गुण वा अवस्थामा परिवर्तन आउनु ("... हुनु / बन्दै जानु") जनाउँछ।', target: '날씨가 따뜻해졌어요.', rom: 'Nalssiga ttatteuthaejyeosseoyo.', exEn: 'The weather became warm.', exNp: 'मौसम न्यानो भयो।' },
+      71: { title: '71. Appearance / Looks Like: A + -아/어 보이다', pattern: 'A stem + 아/어/해 보여요', en: 'Describes how something looks or appears to the eyes ("looks ...").', np: 'हेर्दाखेरि कस्तो देखिन्छ ("... देखिन्छ") भन्न प्रयोग हुन्छ।', target: '오늘 기분이 좋아 보여요.', rom: 'Oneul gibuni joa boyeoyo.', exEn: 'You look in a good mood today.', exNp: 'आज तपाईंको मुड राम्रो देखिन्छ।' },
+      72: { title: '72. Adverb Form: A + -게', pattern: 'A stem + 게', en: 'Turns an adjective into an adverb ("quietly, beautifully").', np: 'विशेषणलाई क्रियाविशेषण ("... गरी / रूपले") बनाउँछ।', target: '방을 깨끗하게 청소했어요.', rom: 'Bangeul kkaekkeuthage cheongsohaesseoyo.', exEn: 'I cleaned the room cleanly.', exNp: 'मैले कोठा सफासँग सफाइ गरेँ।' },
+      73: { title: '73. Surprise / Exclamation: V/A + -네요', pattern: 'V/A stem + 네요', en: 'Expresses mild surprise or fresh reaction to what you just noticed.', np: 'तत्काल देखेको वा थाहा पाएको कुरामा आश्चर्य/प्रतिक्रिया दिँदा लाग्छ।', target: '한국어를 정말 잘하시네요!', rom: 'Hangugeoreul jeongmal jalhasineyo!', exEn: 'Wow, you speak Korean really well!', exNp: 'वा, तपाईं साँच्चै राम्रो कोरियाली बोल्नुहुँदो रहेछ!' },
+      74: { title: '74. Realization: V/A + -군요 / -구나', pattern: 'A + 군요 / V + 는군요 / N + 이군요', en: 'Expresses newly realized fact ("Oh, I see!").', np: 'नयाँ कुरा बुझ्दा वा महसुस गर्दा ("ए त्यस्तो पो रहेछ!") लाग्छ।', target: '여기가 도서관이군요.', rom: 'Yeogiga doseogwanigunyo.', exEn: 'Oh, I see this is the library!', exNp: 'ए, यो ठाउँ पुस्तकालय रहेछ!' },
+      75: { title: '75. Guess / Seems Like: V/A + -(으)ㄹ 것 같다', pattern: 'V/A + (으)ㄴ/는/(으)ㄹ 것 같아요', en: 'Softly expresses an opinion or guess ("I think / It seems...").', np: 'आफ्नो अनुमान वा विचार नम्रतापूर्वक ("... जस्तो लाग्छ") राख्दा लाग्छ।', target: '오후에 비가 올 것 같아요.', rom: 'Ohue biga ol geot gatayo.', exEn: 'I think it will rain in the afternoon.', exNp: 'दिउँसो पानी पर्ला जस्तो छ।' },
+      76: { title: '76. Suggestion: V + -지 그래요?', pattern: 'V stem + 지 그래요?', en: 'Suggests someone try doing something ("Why don’t you...?").', np: 'कसैलाई सुझाव दिँदा ("... गर्नुहोस् न त") प्रयोग हुन्छ।', target: '피곤하면 좀 쉬지 그래요?', rom: 'Pigonhamyeon jom swiji geuraeyo?', exEn: 'If you’re tired, why don’t you rest a bit?', exNp: 'थाक्नुभएको छ भने अलिकति आराम गर्नुहोस् न त?' },
+      77: { title: '77. Permission: V + -아/어도 되다', pattern: 'V stem + 아/어/해도 돼요', en: 'Asks or grants permission ("May I...? / You may...").', np: 'अनुमति माग्दा वा दिँदा ("... गरे हुन्छ / गर्न पाइन्छ") लाग्छ।', target: '여기에 앉아도 돼요?', rom: 'Yeogie anjado dwaeyo?', exEn: 'May I sit here?', exNp: 'यहाँ बस्दा हुन्छ?' },
+      78: { title: '78. Strict Prohibition: V + -(으)면 안 되다', pattern: 'V stem + (으)면 안 돼요', en: 'Expresses rule or prohibition ("must not / not allowed to").', np: 'कुनै काम गर्न नपाइने वा नहुने ("... गर्नु हुँदैन") नियम जनाउँछ।', target: '교실에서 뛰면 안 돼요.', rom: 'Gyosireseo ttwimyeon an dwaeyo.', exEn: 'You must not run in the classroom.', exNp: 'कक्षाकोठामा दौडनु हुँदैन।' },
+      79: { title: '79. No Need To: V + -지 않아도 되다', pattern: 'V stem + 지 않아도 돼요 / 안 V-아도 돼요', en: 'Expresses lack of necessity ("don’t have to").', np: 'कुनै काम गर्न आवश्यक नभएको ("... गर्नुपर्दैन") अर्थ दिन्छ।', target: '내일은 일찍 안 와도 돼요.', rom: 'Naeireun iljjik an wado dwaeyo.', exEn: 'You don’t have to come early tomorrow.', exNp: 'भोलि छिट्टै आउनुपर्दैन।' },
+      80: { title: '80. Start Doing: V + -기 시작하다', pattern: 'V stem + 기 시작해요', en: 'Means "to start doing something".', np: 'कुनै काम गर्न "सुरु गर्नु" अर्थमा प्रयोग हुन्छ।', target: '작년부터 한국어를 공부하기 시작했어요.', rom: 'Jangnyeonbuteo hangugeoreul gongbuhagi sijakhaesseoyo.', exEn: 'I started studying Korean last year.', exNp: 'गत वर्षदेखि कोरियाली भाषा पढ्न सुरु गरेँ।' },
+      81: { title: '81. Hope / Wish: V + -기를 바라다', pattern: 'V stem + 기를 바라요 / 바랍니다', en: 'Expresses a polite wish or hope for someone.', np: 'कसैको लागि शुभकामना वा आशा ("... होस् भन्ने चाहना") व्यक्त गर्दछ।', target: '시험에 합격하기를 바랍니다.', rom: 'Siheome hapgyeokhagireul baramnida.', exEn: 'I hope you pass the exam.', exNp: 'परीक्षामा उत्तीर्ण हुनुहोस् भन्ने कामना गर्दछु।' },
+      82: { title: '82. In Order To: V + -기 위해(서) / N + 위해(서)', pattern: 'V stem + 기 위해서 / N + 을/를 위해서', en: 'Shows purpose or benefit ("for the sake of / in order to").', np: 'कुनै उद्देश्य पूरा गर्न ("... को लागि / गर्नको निम्ति") लाग्छ।', target: '건강을 위해서 매일 걸어요.', rom: 'Geongangeul wihaeseo maeil georeoyo.', exEn: 'I walk every day for my health.', exNp: 'स्वास्थ्यको लागि हरेक दिन हिँड्छु।' },
+      83: { title: '83. Even / At Least: N + (이)라도', pattern: 'N(받침 O) + 이라도 / N(받침 X) + 라도', en: 'Means "even" or settling for a second-best option ("at least").', np: 'अर्को विकल्प नभए "कम्तीमा ... भए पनि" भन्न प्रयोग हुन्छ।', target: '밥이 없으면 빵이라도 먹어요.', rom: 'Babi eopseumyeon ppangirado meogeoyo.', exEn: 'If there is no rice, eat at least bread.', exNp: 'भात छैन भने पाउरोटी भए पनि खानुहोस्।' },
+      84: { title: '84. Know How To: V + -(으)ㄹ 줄 알다/모르다', pattern: 'V stem + (으)ㄹ 줄 알아요 / 몰라요', en: 'Expresses whether one knows how to perform a learned skill.', np: 'कुनै सिप वा काम "गर्न जान्नु / नजान्नु" बताउन लाग्छ।', target: '한국 음식을 만들 줄 알아요.', rom: 'Hanguk eumsigeul mandeul jul arayo.', exEn: 'I know how to make Korean food.', exNp: 'म कोरियाली खाना बनाउन जान्दछु।' },
+      85: { title: '85. Honorific Infix: V/A + -(으)시-', pattern: 'Stem(받침 O) + 으시 + 어요 → 으세요 / Stem(받침 X) + 시 + 어요 → 세요', en: 'Shows respect to the grammatical subject (elders, teachers, bosses).', np: 'वाक्यको कर्ता (आमाबुबा, शिक्षक, साहुजी) प्रति आदर देखाउन लाग्छ।', target: '선생님께서 한국에 가셨어요.', rom: 'Seonsaengnimkkeseo hanguge gasyeosseoyo.', exEn: 'The teacher went to Korea.', exNp: 'शिक्षक कोरिया जानुभयो।' },
+      86: { title: '86. ㅡ Irregular (으 불규칙): 쓰다 / 크다 / 바쁘다', pattern: 'Stem ending in ㅡ drops ㅡ before -아/어 (쓰 + 어 → 써)', en: 'Stems ending in ㅡ drop ㅡ when adding -아/어; vowel before it chooses 아 or 어.', np: 'धातुको अन्त्यमा ㅡ भए आ/अ जोड्दा ㅡ हराउँछ (예: 바쁘다 → 바빠요, 쓰다 → 써요)।', target: '요즘 일이 많아서 너무 바빠요.', rom: 'Yojeum iri manaseo neomu bappayo.', exEn: 'I’m very busy these days because of work.', exNp: 'आजभोलि काम धेरै भएर एकदम व्यस्त छु।' },
+      87: { title: '87. ㅂ Irregular (ㅂ 불규칙): 덥다 / 춥다 / 쉽다', pattern: 'Final ㅂ → 우 before vowels (덥 + 어요 → 더워요; 돕다/곱다 → 와)', en: 'Many adjectives ending in ㅂ change ㅂ to 우 (or 오 for 돕다) before vowels.', np: 'अधिकांश विशेषणमा अन्तिम फाच्छिम ㅂ हराएर उ (워/와) मा बदलिन्छ।', target: '오늘 날씨가 아주 더워요.', rom: 'Oneul nalssiga aju deowoyo.', exEn: 'The weather is very hot today.', exNp: 'आज मौसम धेरै गर्मी छ।' },
+      88: { title: '88. ㄷ Irregular (ㄷ 불규칙): 듣다 / 걷다 / 묻다', pattern: 'Final ㄷ → ㄹ before vowels (듣 + 어요 → 들어요)', en: 'Verbs like 듣다, 걷다, 묻다 change final ㄷ to ㄹ before a vowel ending.', np: '듣다, 걷다 जस्ता क्रियामा स्वर आउँदा फाच्छिम ㄷ चाहिँ ㄹ मा बदलिन्छ।', target: '아침마다 한국어 뉴스를 들어요.', rom: 'Achimmada hangugeo nyuseureul deureoyo.', exEn: 'I listen to Korean news every morning.', exNp: 'हरेक बिहान कोरियाली समाचार सुन्छु।' },
+      89: { title: '89. ㄹ Irregular (ㄹ 탈락): 살다 / 알다 / 만들다', pattern: 'Final ㄹ drops before ㄴ, ㅂ, ㅅ (만들 + 세요 → 만드세요)', en: 'Stems ending in ㄹ drop ㄹ right before endings starting with ㄴ, ㅂ, or ㅅ.', np: 'धातुको अन्त्यमा ㄹ भए पछाडि ㄴ, ㅂ, ㅅ आउँदा ㄹ लोप हुन्छ।', target: '어디에 사세요? 서울에 살아요.', rom: 'Eodie saseyo? Seoure sarayo.', exEn: 'Where do you live? I live in Seoul.', exNp: 'तपाईं कहाँ बस्नुहुन्छ? म सिउलमा बस्छु।' },
+      90: { title: '90. 르 Irregular (르 불규칙): 모르다 / 빠르다 / 부르다', pattern: '르 → ㄹ라 / ㄹ러 before -아/어 (모르 + 아요 → 몰라요)', en: 'Stems ending in 르 double the ㄹ onto the previous syllable before -아/어.', np: 'धातु 르 मा सकिए 아/어 जोड्दा अगाडि ㄹ थपिई 라/러 बन्छ (모르다 → 몰라요)।', target: '그 단어의 뜻을 몰라요.', rom: 'Geu daneoui tteuseul mollayo.', exEn: 'I don’t know the meaning of that word.', exNp: 'मलाई त्यो शब्दको अर्थ थाहा छैन।' },
+      91: { title: '91. ㅎ Irregular (ㅎ 불규칙): 어떻다 / 이렇다 / 빨갛다', pattern: 'Final ㅎ drops + 아/어 merges to 애 (어떻 + 어요 → 어때요)', en: 'Color/demonstrative adjectives ending in ㅎ drop ㅎ and turn vowel into 애.', np: '어떻다, 빨갛다 जस्ता विशेषणमा ㅎ हराएर 애 मा परिवर्तन हुन्छ।', target: '이 음식 맛이 어때요?', rom: 'I eumsik masi eottaeyo?', exEn: 'How does this food taste?', exNp: 'यो खानाको स्वाद कस्तो छ?' },
+      92: { title: '92. ㅅ Irregular (ㅅ 불규칙): 낫다 / 짓다 / 붓다', pattern: 'Final ㅅ drops before vowels (낫 + 아요 → 나아요)', en: 'Verbs like 낫다 (get better) and 짓다 drop ㅅ before a vowel ending without contracting.', np: '낫다, 짓다 जस्ता क्रियामा स्वर आउँदा फाच्छिम ㅅ हट्छ।', target: '약을 먹어서 감기가 다 나았어요.', rom: 'Yageul meogeoseo gamgiga da naasseoyo.', exEn: 'I took medicine and recovered from my cold.', exNp: 'औषधी खाएर रुघाखोकी निको भयो।' },
+      93: { title: '93. Nominalization: V + -는 것 [거]', pattern: 'V stem + 는 것 (गर्ने कुरा / कार्य)', en: 'Turns a verb or clause into a noun phrase ("doing ... / the act of ...").', np: 'क्रियालाई नाम वाक्यमा बदल्दा ("... गर्ने कुरा") प्रयोग हुन्छ।', target: '제 취미는 요리하는 거예요.', rom: 'Je chwimineun yorihaneun geoyeyo.', exEn: 'My hobby is cooking.', exNp: 'मेरो सोख खाना पकाउनु हो।' },
+      94: { title: '94. Gerund Noun Form: V/A + -기', pattern: 'V/A stem + 기 (गर्न / गर्नु)', en: 'Turns a verb into a noun form used with 좋아하다, 싫어하다, 쉽다, 어렵다.', np: 'क्रियालाई नाम बनाउँछ, विशेषतः मन पर्नु/गाह्रो हुनु सँग लाग्छ।', target: '한국어 쓰기가 좀 어려워요.', rom: 'Hangugeo sseugiga jom eoryeowoyo.', exEn: 'Writing Korean is a bit difficult.', exNp: 'कोरियाली लेख्न अलिकति गाह्रो छ।' },
+      95: { title: '95. Verb / Adj Choice: V/A + -거나', pattern: 'V/A stem + 거나', en: 'Connects two verbs or adjectives meaning "or".', np: 'दुई क्रिया वा विशेषणबीच "वा / अथवा" जोड्न प्रयोग हुन्छ।', target: '주말에 영화를 보거나 책을 읽어요.', rom: 'Jumare yeonghwareul bogeona chaegeul ilgeoyo.', exEn: 'On weekends I watch movies or read books.', exNp: 'सप्ताहन्तमा म फिल्म हेर्छु वा किताब पढ्छु।' },
+      96: { title: '96. Conditional Intention: V + -(으)려면', pattern: 'V stem + (으)려면', en: 'Means "if you want/intend to do something...".', np: 'कुनै काम "गर्न चाहनुहुन्छ भने / गर्नको लागि" शर्त राख्दा लाग्छ।', target: '한국에 가려면 비자가 필요해요.', rom: 'Hanguge garyeomyeon bijaga piryohaeyo.', exEn: 'If you intend to go to Korea, you need a visa.', exNp: 'कोरिया जान चाहनुहुन्छ भने भिसा चाहिन्छ।' },
+      97: { title: '97. Proportional Change: V/A + -(으)ㄹ수록', pattern: 'V/A stem + (으)ㄹ수록', en: 'Expresses "the more X happens, the more Y happens".', np: 'जति धेरै एउटा कुरा हुन्छ त्यति नै अर्को बढ्नु ("जति ... त्यति नै")।', target: '한국어는 배울수록 재미있어요.', rom: 'Hangugeoneun baeulsurok jaemiisseoyo.', exEn: 'The more you learn Korean, the more interesting it gets.', exNp: 'कोरियाली जति सिक्यो त्यति नै रमाइलो हुन्छ।' },
+      98: { title: '98. Not Only ... But Also: -(으)ㄹ 뿐만 아니라', pattern: 'V/A + (으)ㄹ 뿐만 아니라 / N + 뿐만 아니라', en: 'Adds a second positive or negative point ("not only ... but also ...").', np: '"... मात्र नभई ... पनि" भनी थप विशेषता देखाउन प्रयोग हुन्छ।', target: '그 식당은 맛있을 뿐만 아니라 싸요.', rom: 'Geu sikdangeun masisseul ppunman anira ssayo.', exEn: 'That restaurant is not only delicious but also cheap.', exNp: 'त्यो रेस्टुरेन्ट मीठो मात्र नभई सस्तो पनि छ।' },
+      99: { title: '99. Personal Resolution: V + -아/어야지', pattern: 'V stem + 아/어/해야지(요)', en: 'Expresses talking to oneself or firm decision ("I must / I should").', np: 'मनमनै वा कसैसामु अब म यो "गर्नैपर्छ" भनी अठोट गर्दा लाग्छ।', target: '오늘부터 열심히 공부해야지!', rom: 'Oneulbuteo yeolsimhi gongbuhaeyaji!', exEn: 'From today, I must study hard!', exNp: 'आजैदेखि मेहनत गरेर पढ्नुपर्छ!' },
+      100: { title: '100. Indirect Quoted Statement: -다고 하다', pattern: 'V + ㄴ/는다고 해요 / A + 다고 해요 / N + (이)라고 해요', en: 'Reports what someone else said ("He/she said that...").', np: 'अर्को व्यक्तिले भनेको कुरा सुनाउँदा ("... भने / भन्नुभयो") लाग्छ।', target: '친구가 내일 온다고 했어요.', rom: 'Chinguga naeil ondago haesseoyo.', exEn: 'My friend said they are coming tomorrow.', exNp: 'साथीले भोलि आउँछु भन्यो।' },
     };
 
     const topic = ruleTopics[id] || {
@@ -625,6 +695,235 @@ export const TOPIK1_L1_GRAMMAR: KoreanGrammarPoint[] = [
     examples: [
       { target: '사람 두 명이 왔어요.', romanization: 'Saram du myeong-i wasseoyo.', english: 'Two people came.', nepali: 'दुई जना मान्छे आए।' },
       { target: '책 세 권 주세요.', romanization: 'Chaek se gwon juseyo.', english: 'Please give me three books.', nepali: 'तीनवटा किताब दिनुस्।' }
+    ]
+  },
+];
+
+// ────────────────────────────────────────────────────────────
+// TOPIK I — LEVEL 2 GRAMMAR (2급 Elementary • Rules 221–240)
+// ────────────────────────────────────────────────────────────
+export const TOPIK1_L2_GRAMMAR: KoreanGrammarPoint[] = [
+  {
+    id: 221,
+    title: '221. Experience: V + -아/어 본 적이 있다 / 없다',
+    pattern: 'Verb stem + 아/어 본 적이 있어요 / 없어요',
+    level: 'TOPIK I Level 2 • Experience',
+    explanationEnglish: 'Used to talk about past experiences ("have tried / have done before" or "have never done").',
+    explanationNepali: 'कुनै काम कहिल्यै गरेको अनुभव छ वा छैन ("गरेको छु / छैन") भन्न प्रयोग हुन्छ।',
+    examples: [
+      { target: '비빔밥을 먹어 본 적이 있어요.', romanization: 'Bibimbab-eul meogeo bon jeogi isseoyo.', english: 'I have tried eating bibimbap before.', nepali: 'मैले बिबिम्बाप खाएको अनुभव छ।' },
+      { target: '제주도에 가 본 적이 없어요.', romanization: 'Jejudo-e ga bon jeogi eobseoyo.', english: 'I have never been to Jeju Island.', nepali: 'म जेजु टापु गएको छैन।' },
+    ]
+  },
+  {
+    id: 222,
+    title: '222. Try Doing: V + -아/어 보다',
+    pattern: 'Verb stem + 아/어 봐요 / 보세요',
+    level: 'TOPIK I Level 2 • Attempt / Suggestion',
+    explanationEnglish: 'Expresses trying an action to see how it goes, or gently suggesting someone try something.',
+    explanationNepali: 'कुनै कुरा गरेर हेर्नु ("... गरी हेर्नुहोस् / हेरेँ") भन्न प्रयोग हुन्छ।',
+    examples: [
+      { target: '이 옷을 한번 입어 보세요.', romanization: 'I os-eul hanbeon ibeo boseyo.', english: 'Try putting on these clothes once.', nepali: 'यो कपडा एकपटक लगाएर हेर्नुहोस्।' },
+    ]
+  },
+  {
+    id: 223,
+    title: '223. Time Clause: V/A + -(으)ㄹ 때',
+    pattern: 'Stem (받침 O) + 을 때 / Stem (받침 X, ㄹ) + ㄹ 때 / N + 때',
+    level: 'TOPIK I Level 2 • Time',
+    explanationEnglish: 'Means "when" or "during the time that..." for actions, states, or nouns (방학 때).',
+    explanationNepali: 'कुनै काम वा अवस्थाको समय ("... गर्दा / हुँदा") जनाउन प्रयोग हुन्छ।',
+    examples: [
+      { target: '시간이 있을 때 책을 읽어요.', romanization: 'Sigani isseul ttae chaegeul ilgeoyo.', english: 'I read books when I have time.', nepali: 'समय हुँदा किताब पढ्छु।' },
+    ]
+  },
+  {
+    id: 224,
+    title: '224. Before & After: -기 전에 / -(으)ㄴ 후에',
+    pattern: 'V stem + 기 전에 (before) / V stem + (으)ㄴ 후에 (after)',
+    level: 'TOPIK I Level 2 • Sequence',
+    explanationEnglish: 'Expresses chronological sequence: "before doing A" and "after doing A".',
+    explanationNepali: 'कुनै काम गर्नुअघि (-기 전에) र गरिसकेपछि (-(으)ㄴ 후에) जनाउन प्रयोग हुन्छ।',
+    examples: [
+      { target: '밥을 먹기 전에 손을 씻어요.', romanization: 'Babeul meokgi jeone soneul ssiseoyo.', english: 'I wash my hands before eating.', nepali: 'खाना खानुअघि हात धुन्छु।' },
+      { target: '수업이 끝난 후에 집에 가요.', romanization: 'Sueobi kkeunnan hue jibe gayo.', english: 'I go home after class ends.', nepali: 'कक्षा सकिएपछि घर जान्छु।' },
+    ]
+  },
+  {
+    id: 225,
+    title: '225. Obligation: V/A + -아/어야 하다 (되다)',
+    pattern: 'Stem + 아야 / 어야 / 해야 해요',
+    level: 'TOPIK I Level 2 • Obligation',
+    explanationEnglish: 'Expresses necessity or obligation ("must / have to").',
+    explanationNepali: 'कुनै काम अनिवार्य रूपमा गर्नैपर्ने ("... गर्नुपर्छ") भन्न प्रयोग हुन्छ।',
+    examples: [
+      { target: '내일 일찍 일어나야 해요.', romanization: 'Naeil iljjik ireonaya haeyo.', english: 'I have to wake up early tomorrow.', nepali: 'भोलि बिहानै उठ्नुपर्छ।' },
+    ]
+  },
+  {
+    id: 226,
+    title: '226. Permission & Prohibition: -아/어도 되다 / -(으)면 안 되다',
+    pattern: 'Stem + 아/어도 돼요 (may) / Stem + (으)면 안 돼요 (must not)',
+    level: 'TOPIK I Level 2 • Rules',
+    explanationEnglish: '-아/어도 되다 asks or gives permission ("may I..."). -(으)면 안 되다 states prohibition ("must not...").',
+    explanationNepali: 'अनुमति दिँदा वा माग्दा -아/어도 돼요 र निषेध गर्दा -(으)면 안 돼요 प्रयोग हुन्छ।',
+    examples: [
+      { target: '여기에 앉아도 돼요?', romanization: 'Yeogie anjado dwaeyo?', english: 'May I sit here?', nepali: 'यहाँ बस्दा हुन्छ?' },
+      { target: '박물관에서 사진을 찍으면 안 돼요.', romanization: 'Bangmulgwaneseo sajineul jjigeumyeon an dwaeyo.', english: 'You must not take photos in the museum.', nepali: 'संग्रहालयमा फोटो खिच्नु हुँदैन।' },
+    ]
+  },
+  {
+    id: 227,
+    title: '227. Conditional: V/A + -(으)면',
+    pattern: 'Stem (받침 O) + 으면 / Stem (받침 X, ㄹ) + 면',
+    level: 'TOPIK I Level 2 • Condition',
+    explanationEnglish: 'Expresses "if" or "when" a condition is met.',
+    explanationNepali: 'शर्त वा अवस्था ("यदि / भयो भने") जनाउन प्रयोग हुन्छ।',
+    examples: [
+      { target: '날씨가 좋으면 산에 갈 거예요.', romanization: 'Nalssiga joeumyeon sane gal geoyeyo.', english: 'If the weather is nice, I will go to the mountain.', nepali: 'मौसम राम्रो भयो भने पहाड जानेछु।' },
+    ]
+  },
+  {
+    id: 228,
+    title: '228. Reason with Command/Suggestion: -(으)니까',
+    pattern: 'Stem (받침 O) + 으니까 / Stem (받침 X, ㄹ) + 니까',
+    level: 'TOPIK I Level 2 • Reason',
+    explanationEnglish: 'Expresses reason ("because / since") and can be followed by imperatives (-세요) or suggestions (-ㅂ시다).',
+    explanationNepali: 'कारण बताउँदै अनुरोध वा सुझाव (-세요, -ㅂ시다) दिँदा प्रयोग हुन्छ।',
+    examples: [
+      { target: '추우니까 창문을 닫으세요.', romanization: 'Chuunikka changmuneul dadeuseyo.', english: 'Since it is cold, please close the window.', nepali: 'चिसो भएकोले झ्याल बन्द गर्नुहोस्।' },
+    ]
+  },
+  {
+    id: 229,
+    title: '229. Purpose of Movement: V + -(으)러 가다 / 오다',
+    pattern: 'Verb stem + (으)러 가다 / 오다',
+    level: 'TOPIK I Level 2 • Purpose',
+    explanationEnglish: 'Expresses going or coming somewhere in order to do an action.',
+    explanationNepali: 'कुनै काम गर्ने उद्देश्यले कतै जानु वा आउनु ("... गर्न जान्छु")।',
+    examples: [
+      { target: '점심을 먹으러 식당에 가요.', romanization: 'Jeomsimeul meogeureo sikdange gayo.', english: 'I am going to the restaurant to eat lunch.', nepali: 'खाना खान रेस्टुरेन्ट जाँदैछु।' },
+    ]
+  },
+  {
+    id: 230,
+    title: '230. Intention / Plan: V + -(으)려고 하다',
+    pattern: 'Verb stem + (으)려고 해요',
+    level: 'TOPIK I Level 2 • Intention',
+    explanationEnglish: 'Indicates the subject’s intention or plan to do something.',
+    explanationNepali: 'कुनै काम गर्ने विचार वा योजना बनाउँदा ("... गर्ने सोचमा छु") प्रयोग हुन्छ।',
+    examples: [
+      { target: '내년부터 한국에서 일하려고 해요.', romanization: 'Naenyeonbuteo Hangugeseo ilharyeogo haeyo.', english: 'I plan to work in Korea starting next year.', nepali: 'अर्को वर्षदेखि कोरियामा काम गर्ने योजना बनाउँदैछु।' },
+    ]
+  },
+  {
+    id: 231,
+    title: '231. Progressive: V + -고 있다',
+    pattern: 'Verb stem + 고 있어요 / 고 계세요 (honorific)',
+    level: 'TOPIK I Level 2 • Aspect',
+    explanationEnglish: 'Expresses an ongoing action ("am/is/are -ing") or wearing state.',
+    explanationNepali: 'अहिले चलिरहेको काम ("... गरिरहेको छु") वा लगाइरहेको अवस्था जनाउँछ।',
+    examples: [
+      { target: '지금 친구를 기다리고 있어요.', romanization: 'Jigeum chingureul gidarigo isseoyo.', english: 'I am waiting for my friend right now.', nepali: 'म अहिले साथीलाई पर्खिरहेको छु।' },
+    ]
+  },
+  {
+    id: 232,
+    title: '232. Simultaneous Action: V + -(으)면서',
+    pattern: 'Verb stem + (으)면서',
+    level: 'TOPIK I Level 2 • Simultaneous',
+    explanationEnglish: 'Means "while doing A, also doing B" by the same subject.',
+    explanationNepali: 'एउटै व्यक्तिले एकै समयमा दुई काम गर्दा ("... गर्दै") प्रयोग हुन्छ।',
+    examples: [
+      { target: '음악을 들으면서 공부해요.', romanization: 'Eumageul deureumyeonseo gongbuhaeyo.', english: 'I study while listening to music.', nepali: 'संगीत सुन्दै पढ्छु।' },
+    ]
+  },
+  {
+    id: 233,
+    title: '233. Noun Modifiers (Present/Past/Future): -는 / -(으)ㄴ / -(으)ㄹ',
+    pattern: 'V + 는 N (present) / V + (으)ㄴ N (past) / V + (으)ㄹ N (future)',
+    level: 'TOPIK I Level 2 • Modification',
+    explanationEnglish: 'Turns verbs into relative clauses modifying a noun across present, past, and future.',
+    explanationNepali: 'नामको अगाडि क्रिया राखेर वर्णन गर्दा वर्तमान (-는), भूत (-(으)ㄴ) र भविष्य (-(으)ㄹ) रूप प्रयोग हुन्छ।',
+    examples: [
+      { target: '어제 산 책이 아주 재미있어요.', romanization: 'Eoje san chaegi aju jaemiisseoyo.', english: 'The book I bought yesterday is very interesting.', nepali: 'हिजो किनेको किताब धेरै रमाइलो छ।' },
+    ]
+  },
+  {
+    id: 234,
+    title: '234. Change of State: A + -아/어지다',
+    pattern: 'Adjective stem + 아/어져요 / 아/어졌어요',
+    level: 'TOPIK I Level 2 • Change',
+    explanationEnglish: 'Expresses becoming or changing into a new state ("become [adjective]").',
+    explanationNepali: 'अवस्थामा परिवर्तन हुनु ("... हुँदै जानु / बन्नु") जनाउँछ।',
+    examples: [
+      { target: '날씨가 점점 따뜻해졌어요.', romanization: 'Nalssiga jeomjeom ttatteuthaejeosseoyo.', english: 'The weather has gradually become warm.', nepali: 'मौसम बिस्तारै न्यानो भएको छ।' },
+    ]
+  },
+  {
+    id: 235,
+    title: '235. Comparison: N + 보다 (더 / 덜)',
+    pattern: 'N₁ + 이/가 N₂ + 보다 더 + Adjective',
+    level: 'TOPIK I Level 2 • Comparison',
+    explanationEnglish: 'Compares two nouns: "N₁ is more [adj] than N₂".',
+    explanationNepali: 'दुई वस्तु वा स्थानको तुलना गर्दा ("... भन्दा बढी") प्रयोग हुन्छ।',
+    examples: [
+      { target: '비행기가 기차보다 훨씬 빨라요.', romanization: 'Bihaenggiga gichaboda hwolssin ppallayo.', english: 'Airplanes are much faster than trains.', nepali: 'हवाईजहाज रेलभन्दा धेरै छिटो छ।' },
+    ]
+  },
+  {
+    id: 236,
+    title: '236. Choice ("Or"): N + (이)나  /  V + -거나',
+    pattern: 'N + (이)나  |  V/A stem + 거나',
+    level: 'TOPIK I Level 2 • Connective',
+    explanationEnglish: 'Connects alternatives meaning "or" for nouns (-(이)나) and verbs/adjectives (-거나).',
+    explanationNepali: 'विकल्पहरू मध्ये "वा / अथवा" भन्न नाममा -(이)나 र क्रियामा -거나 जोडिन्छ।',
+    examples: [
+      { target: '아침에 빵이나 과일을 먹어요.', romanization: 'Achime ppangina gwaireul meogeoyo.', english: 'In the morning I eat bread or fruit.', nepali: 'बिहान पाउरोटी वा फलफूल खान्छु।' },
+    ]
+  },
+  {
+    id: 237,
+    title: '237. Promise / Decision: V + -(으)ㄹ게요  /  -기로 하다',
+    pattern: 'V + (으)ㄹ게요 (promise)  |  V + 기로 했어요 (decided to)',
+    level: 'TOPIK I Level 2 • Decision',
+    explanationEnglish: '-(으)ㄹ게요 makes a promise to the listener; -기로 하다 states a firm decision.',
+    explanationNepali: 'अर्को व्यक्तिलाई वाचा गर्दा -(으)ㄹ게요 र आफैँ निर्णय गर्दा -기로 하다 प्रयोग हुन्छ।',
+    examples: [
+      { target: '내일부터 일찍 일어나기로 했어요.', romanization: 'Naeilbuteo iljjik ireonagiro haesseoyo.', english: 'I decided to wake up early starting tomorrow.', nepali: 'भोलिदेखि बिहानै उठ्ने निर्णय गरेँ।' },
+    ]
+  },
+  {
+    id: 238,
+    title: '238. Soft Background: V + -는데 / A + -(으)ㄴ데',
+    pattern: 'Verb + 는데 / Adj (받침 O) + 은데 / Adj (받침 X) + ㄴ데',
+    level: 'TOPIK I Level 2 • Discourse',
+    explanationEnglish: 'Provides background context before a question, request, or contrasting point.',
+    explanationNepali: 'कुनै प्रश्न वा अनुरोध गर्नुअघि पृष्ठभूमि बताउन प्रयोग हुन्छ।',
+    examples: [
+      { target: '배가 아픈데 약국에 같이 가 줄래요?', romanization: 'Baega apeunde yakguge gachi ga jullaeyo?', english: 'My stomach hurts; will you go to the pharmacy with me?', nepali: 'पेट दुखेको छ, मसँग औषधी पसल गइदिनुहुन्छ?' },
+    ]
+  },
+  {
+    id: 239,
+    title: '239. Polite Suggestion: V + -(으)ㄹ까요? / -(으)ㄹ래요?',
+    pattern: 'Verb stem + (으)ㄹ까요? (Shall we?) / (으)ㄹ래요? (Do you want to?)',
+    level: 'TOPIK I Level 2 • Suggestion',
+    explanationEnglish: 'Asks the listener’s opinion or invites them to do something together.',
+    explanationNepali: 'अरूको राय सोध्न वा सँगै काम गर्न प्रस्ताव राख्न ("... गरौँ कि? / गर्ने हो?") प्रयोग हुन्छ।',
+    examples: [
+      { target: '점심에 같이 비빔밥을 먹을까요?', romanization: 'Jeomsime gachi bibimbabeul meogeulkkayo?', english: 'Shall we eat bibimbap together for lunch?', nepali: 'दिउँसो सँगै बिबिम्बाप खाऔँ कि?' },
+    ]
+  },
+  {
+    id: 240,
+    title: '240. Means & Transport: N + (으)로 / N + 에서 ~ N + 까지',
+    pattern: 'Tool/Transport + (으)로  |  Place₁ + 에서 ~ Place₂ + 까지',
+    level: 'TOPIK I Level 2 • Direction & Means',
+    explanationEnglish: '-(으)로 marks tool, language, or transport; -에서 ~ -까지 marks distance from start to destination.',
+    explanationNepali: 'साधन वा भाषा जनाउन -(으)로 र स्थानको दूरी ("... बाट ... सम्म") जनाउन -에서 ~ -까지 प्रयोग हुन्छ।',
+    examples: [
+      { target: '집에서 학교까지 버스로 20분 걸려요.', romanization: 'Jibeseo hakgyokkaji beoseuro isipbun geollyeoyo.', english: 'It takes 20 minutes by bus from home to school.', nepali: 'घरबाट विद्यालयसम्म बसमा २० मिनेट लाग्छ।' },
     ]
   },
 ];

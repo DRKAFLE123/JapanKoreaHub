@@ -19,9 +19,9 @@ const JAPAN_CHAPTERS = [
 ];
 
 const KOREA_CHAPTERS = [
-  { name: 'Hangul Basics', badge: 'Alphabet', desc: 'Consonants, Vowels, Batchim & Syllable blocks', href: '/korea/learn/basics' },
+  { name: 'Hangul Basics', badge: 'Alphabet', desc: 'Consonants, Vowels, Pronunciation, Numbers & 500 Basic Words', href: '/korea/learn/basics' },
   { name: 'EPS-TOPIK', badge: 'Lessons 1–60', desc: 'Official HRD Korea 60-lesson textbook & CBT exam papers', href: '/korea/learn/eps-topik' },
-  { name: 'TOPIK I', badge: 'Level 1 & 2', desc: 'Beginner Korean reading, listening & 300 common words', href: '/korea/learn/topik-1' },
+  { name: 'TOPIK I', badge: 'Level 1 & 2', desc: 'Beginner Korean reading, listening & Level 1–2 vocabulary', href: '/korea/learn/topik-1' },
   { name: 'TOPIK II', badge: 'Level 3 & 4', desc: 'Intermediate sentence structures & essay writing', href: '/korea/learn/topik-2' },
   { name: 'EPS Sectors', badge: 'E-9 Work', desc: 'Manufacturing, Agriculture, Construction & Fishing', href: '/korea/learn/eps-sectors' },
 ];

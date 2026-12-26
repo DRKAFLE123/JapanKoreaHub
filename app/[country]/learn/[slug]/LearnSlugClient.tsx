@@ -14,6 +14,7 @@ import { KanjiCard } from '@/components/KanjiCard';
 import { RadicalBreakdown } from '@/components/RadicalBreakdown';
 import { JFTGrammarExplorer } from '@/components/JFTGrammarExplorer';
 import { KoreanBasicsModuleSystem } from '@/components/korean/KoreanBasicsModuleSystem';
+import { KoreanBasicsExplorer } from '@/components/korean/KoreanBasicsExplorer';
 import { KoreanGrammarExplorer } from '@/components/KoreanGrammarExplorer';
 import { Korean300CommonWordsExplorer } from '@/components/Korean300CommonWordsExplorer';
 import { KoreanFlashcardCard } from '@/components/KoreanFlashcardCard';
@@ -112,7 +113,7 @@ export default function LearnSlugClient({ country, slug }: Props) {
       }
     } else {
       switch (slug) {
-        case 'basics': return <KoreanBasicsModuleSystem />;
+        case 'basics': return <KoreanBasicsExplorer />;
         case 'vocabulary': return <KoreanVocabularyExplorer />;
         case 'grammar': return <KoreanGrammarExplorer />;
         case 'words': return <Korean300CommonWordsExplorer />;

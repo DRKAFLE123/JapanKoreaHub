@@ -119,10 +119,10 @@ const COUNTRY_CONFIG = {
       { level: 'EPS',      label: 'EPS-TOPIK 60 Lessons', desc: 'Official HRD Korea Standard Textbook (Chapters 1-60)', count: '60 Lessons', emoji: '🇰🇷', href: '/korea/learn?level=EPS' },
       { level: 'BASICS',   label: 'Hangul Basics', desc: '14 Consonants, 10 Vowels & Syllable Block Construction', count: '12 Modules', emoji: '🌱', href: '/korea/learn?level=BASICS' },
       { level: 'TOPIK1',   label: 'TOPIK I Master', desc: 'Beginner Reading & Listening Exam Preparation', count: '40 Lessons', emoji: '🏆', href: '/korea/learn?level=TOPIK1_L1' },
-      { level: 'WORDS300', label: '300 Common Words', desc: 'Top 300 Essential Daily & Workplace Vocabulary', count: '300 Words', emoji: '📖', href: '/korea/learn?level=BASICS' },
+      { level: 'WORDS300', label: '500 Common Words', desc: 'Top 500 Essential Basic, Daily & Workplace Vocabulary', count: '500 Words', emoji: '📖', href: '/korea/learn?level=BASICS' },
     ],
     sections: [
-      { href: '/korea/learn',  label: 'Learn Korean', Icon: BookOpen,     desc: 'Hangul, EPS-TOPIK 60 lessons, TOPIK I & II, 300 Core Words', count: 'Lessons 1-60', color: 'text-indigo-600', bg: 'bg-indigo-50 border-indigo-100' },
+      { href: '/korea/learn',  label: 'Learn Korean', Icon: BookOpen,     desc: 'Hangul, EPS-TOPIK 60 lessons, TOPIK I & II, 500 Core Words', count: 'Lessons 1-60', color: 'text-indigo-600', bg: 'bg-indigo-50 border-indigo-100' },
       { href: '/korea/mock-test',  label: 'Exams & CBT',    Icon: ClipboardList, desc: 'EPS-TOPIK official CBT simulator, TOPIK I & II full tests', count: 'UBT/CBT Tests', color: 'text-amber-600', bg: 'bg-amber-50 border-amber-100' },
       { href: '/korea/visa',   label: 'Visa & E-9',     Icon: Shield,        desc: 'E-9 non-professional worker visa, D-2 student visa, D-4 language visa', count: 'Visa Checklists', color: 'text-rose-600', bg: 'bg-rose-50 border-rose-100' },
       { href: '/korea/work',   label: 'EPS Work Sectors', Icon: Briefcase,   desc: 'Manufacturing, Agriculture, Construction, Fishing, Safety', count: '5 Key Sectors', color: 'text-emerald-600', bg: 'bg-emerald-50 border-emerald-100' },

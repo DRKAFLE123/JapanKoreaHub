@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { getAuthUserFromRequest } from '@/lib/auth-security';
+import {
+  getAuthUserFromRequest,
+  signJwtToken,
+  AUTH_COOKIE_MAX_AGE,
+  isSecureCookieRequest,
+} from '@/lib/auth-security';
 
 export async function GET(request: Request) {
   try {
@@ -33,10 +38,30 @@ export async function GET(request: Request) {
       );
     }
 
-    return NextResponse.json({
+    // Sliding session refresh so active learners do not get logged out
+    const refreshedToken = signJwtToken({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+    });
+
+    const response = NextResponse.json({
       authenticated: true,
       user,
     });
+
+    response.cookies.set({
+      name: 'auth_token',
+      value: refreshedToken,
+      httpOnly: true,
+      secure: isSecureCookieRequest(request),
+      sameSite: 'lax',
+      path: '/',
+      maxAge: AUTH_COOKIE_MAX_AGE,
+    });
+
+    return response;
   } catch (error: any) {
     return NextResponse.json(
       { authenticated: false, error: error?.message || 'Server error' },

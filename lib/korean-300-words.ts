@@ -1,8 +1,39 @@
 // ============================================================
-// 300 COMMON HIGH-FREQUENCY KOREAN WORDS DATASET (1 TO 300 COMPLETE)
-// Complete EPS-TOPIK, TOPIK I & Daily Survival Korean
+// 500 COMMON & BASIC HIGH-FREQUENCY KOREAN WORDS (1 TO 500)
+// Covers Basic Survival, All Nouns, Pronouns, Adverbs, Verbs & Adj
 // Every word includes Hangul, Romanization, English, and Nepali
 // ============================================================
+
+export type CommonPOSFilter =
+  | 'ALL'
+  | 'NOUN'
+  | 'PRONOUN'
+  | 'ADVERB'
+  | 'VERB'
+  | 'ADJECTIVE'
+  | 'EXPRESSION';
+
+export type CommonNounSubType =
+  | 'ALL'
+  | 'PLACES'
+  | 'FRUITS_VEG'
+  | 'FOOD_DRINK'
+  | 'OBJECTS'
+  | 'PEOPLE'
+  | 'TIME_NUMBERS'
+  | 'TRANSPORT_DIR'
+  | 'HEALTH_BODY'
+  | 'NATURE_WEATHER'
+  | 'WORKPLACE';
+
+export type CommonParticleType =
+  | 'ALL'
+  | 'EUN_NEUN_I_GA'
+  | 'EUL_REUL'
+  | 'E_TIME_PLACE'
+  | 'ESEO_ACTION_PLACE'
+  | 'EURO_MEANS_DIR'
+  | 'HAGO_WITH';
 
 export interface KoreanCommonWord {
   id: number;
@@ -10,9 +41,113 @@ export interface KoreanCommonWord {
   romanization: string;
   meaning: string;
   meaningNepali: string;
-  category: 'GREETINGS' | 'NUMBERS' | 'WORKPLACE' | 'DAILY' | 'FOOD' | 'TRANSPORT' | 'HEALTH' | 'SHOPPING' | 'VERBS' | 'ADJECTIVES';
+  category:
+    | 'GREETINGS'
+    | 'NUMBERS'
+    | 'WORKPLACE'
+    | 'DAILY'
+    | 'FOOD'
+    | 'TRANSPORT'
+    | 'HEALTH'
+    | 'SHOPPING'
+    | 'VERBS'
+    | 'ADJECTIVES'
+    | 'PRONOUNS'
+    | 'ADVERBS'
+    | 'NATURE';
+  posOverride?: Exclude<CommonPOSFilter, 'ALL'>;
+  nounTypeOverride?: Exclude<CommonNounSubType, 'ALL'>;
+  particleOverride?: Exclude<CommonParticleType, 'ALL'>;
+  particleTagOverride?: string;
   example?: string;
   exampleNepali?: string;
+}
+
+export interface CommonWordClassification {
+  pos: Exclude<CommonPOSFilter, 'ALL'>;
+  nounType?: Exclude<CommonNounSubType, 'ALL'>;
+  particle: Exclude<CommonParticleType, 'ALL'>;
+  particleTag: string;
+}
+
+export function classifyCommonWord(item: KoreanCommonWord): CommonWordClassification {
+  if (item.posOverride) {
+    return {
+      pos: item.posOverride,
+      nounType: item.nounTypeOverride,
+      particle: item.particleOverride || 'EUN_NEUN_I_GA',
+      particleTag:
+        item.particleTagOverride ||
+        (item.posOverride === 'PRONOUN'
+          ? '은/는 · 이/가'
+          : item.posOverride === 'ADVERB'
+          ? '부사 (Adverb)'
+          : item.posOverride === 'VERB'
+          ? 'VST (Verb Stem)'
+          : item.posOverride === 'ADJECTIVE'
+          ? 'Adj Stem'
+          : item.posOverride === 'EXPRESSION'
+          ? 'Expression'
+          : '은/는 · 을/를'),
+    };
+  }
+  if (item.category === 'PRONOUNS') {
+    return { pos: 'PRONOUN', particle: 'EUN_NEUN_I_GA', particleTag: '은/는 · 이/가' };
+  }
+  if (item.category === 'ADVERBS' || item.id === 42) {
+    return { pos: 'ADVERB', particle: 'EUN_NEUN_I_GA', particleTag: '부사 (Adverb)' };
+  }
+  if (item.category === 'GREETINGS') {
+    return { pos: 'EXPRESSION', particle: 'EUN_NEUN_I_GA', particleTag: 'Expression' };
+  }
+  if (item.category === 'VERBS') {
+    return { pos: 'VERB', particle: 'EUL_REUL', particleTag: 'VST (Verb Stem)' };
+  }
+  if (item.category === 'ADJECTIVES' || item.id === 210) {
+    return { pos: 'ADJECTIVE', particle: 'EUN_NEUN_I_GA', particleTag: 'Adj Stem' };
+  }
+  if (item.category === 'NATURE') {
+    return { pos: 'NOUN', nounType: 'NATURE_WEATHER', particle: 'EUN_NEUN_I_GA', particleTag: '이/가 · 에' };
+  }
+
+  // Nouns classified by sub-type & primary particle usage
+  if (item.id >= 109 && item.id <= 121) {
+    return { pos: 'NOUN', nounType: 'PLACES', particle: 'ESEO_ACTION_PLACE', particleTag: '에 / 에서' };
+  }
+  if ([61, 62, 63, 190, 191, 198, 199, 200, 225].includes(item.id)) {
+    return { pos: 'NOUN', nounType: 'PLACES', particle: 'ESEO_ACTION_PLACE', particleTag: '에 / 에서' };
+  }
+  if ([148, 156, 157, 158, 159].includes(item.id)) {
+    return { pos: 'NOUN', nounType: 'FRUITS_VEG', particle: 'EUL_REUL', particleTag: '을 / 를' };
+  }
+  if (item.category === 'FOOD') {
+    return { pos: 'NOUN', nounType: 'FOOD_DRINK', particle: 'EUL_REUL', particleTag: '을 / 를' };
+  }
+  if (item.category === 'NUMBERS') {
+    return {
+      pos: 'NOUN',
+      nounType: 'TIME_NUMBERS',
+      particle: item.id >= 39 ? 'E_TIME_PLACE' : 'EUN_NEUN_I_GA',
+      particleTag: item.id >= 39 ? '에 / 부터~까지' : '개 / 명 (Counter)',
+    };
+  }
+  if ([64, 65, 66, 101, 102, 103, 104, 105, 106, 107, 108, 122, 123, 215].includes(item.id)) {
+    return { pos: 'NOUN', nounType: 'PEOPLE', particle: 'HAGO_WITH', particleTag: '은/는 · 하고' };
+  }
+  if (item.category === 'TRANSPORT') {
+    return { pos: 'NOUN', nounType: 'TRANSPORT_DIR', particle: 'EURO_MEANS_DIR', particleTag: '(으)로 / 에' };
+  }
+  if (item.category === 'HEALTH') {
+    return { pos: 'NOUN', nounType: 'HEALTH_BODY', particle: 'EUN_NEUN_I_GA', particleTag: '이/가 · 을/를' };
+  }
+  if (item.category === 'WORKPLACE') {
+    if ([69, 70, 71, 72, 73, 74, 75, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100].includes(item.id)) {
+      return { pos: 'NOUN', nounType: 'OBJECTS', particle: 'EUL_REUL', particleTag: '을/를 · (으)로' };
+    }
+    return { pos: 'NOUN', nounType: 'WORKPLACE', particle: 'EUN_NEUN_I_GA', particleTag: '은/는 · 에' };
+  }
+  // Remaining DAILY items (124–140) are Objects
+  return { pos: 'NOUN', nounType: 'OBJECTS', particle: 'EUL_REUL', particleTag: '을 / 를' };
 }
 
 export const KOREAN_300_COMMON_WORDS: KoreanCommonWord[] = [
@@ -333,4 +468,216 @@ export const KOREAN_300_COMMON_WORDS: KoreanCommonWord[] = [
   { id: 298, word: '친절하다', romanization: 'Chinjeolhada', meaning: 'To be kind / Friendly', meaningNepali: 'दयालु हुनु / नम्र हुनु', category: 'ADJECTIVES' },
   { id: 299, word: '중요하다', romanization: 'Jung-yohada', meaning: 'To be important', meaningNepali: 'महत्वपूर्ण हुनु', category: 'ADJECTIVES' },
   { id: 300, word: '필요하다', romanization: 'Piryohada', meaning: 'To be necessary / Needed', meaningNepali: 'आवश्यक हुनु / चाहिनु', category: 'ADJECTIVES' },
+
+  // ── 10. PRONOUNS (대명사: 301–330) ──
+  { id: 301, word: '저', romanization: 'Jeo', meaning: 'I / Me (humble polite)', meaningNepali: 'म (विनम्र)', category: 'PRONOUNS', particleOverride: 'EUN_NEUN_I_GA', particleTagOverride: '저는 · 제가' },
+  { id: 302, word: '나', romanization: 'Na', meaning: 'I / Me (casual)', meaningNepali: 'म (सामान्य)', category: 'PRONOUNS', particleOverride: 'EUN_NEUN_I_GA', particleTagOverride: '나는 · 내가' },
+  { id: 303, word: '너', romanization: 'Neo', meaning: 'You (casual)', meaningNepali: 'तिमी / तँ', category: 'PRONOUNS', particleOverride: 'EUN_NEUN_I_GA', particleTagOverride: '너는 · 네가' },
+  { id: 304, word: '우리', romanization: 'Uri', meaning: 'We / Us / Our', meaningNepali: 'हामी / हाम्रो', category: 'PRONOUNS', particleOverride: 'HAGO_WITH', particleTagOverride: '우리는 · 우리가' },
+  { id: 305, word: '저희', romanization: 'Jeohui', meaning: 'We / Us (humble)', meaningNepali: 'हामी (विनम्र)', category: 'PRONOUNS', particleOverride: 'HAGO_WITH', particleTagOverride: '저희는 · 저희가' },
+  { id: 306, word: '당신', romanization: 'Dangsin', meaning: 'You (formal / spouse)', meaningNepali: 'तपाईं (औपचारिक / दम्पती)', category: 'PRONOUNS' },
+  { id: 307, word: '그 / 그녀', romanization: 'Geu / Geunyeo', meaning: 'He / She', meaningNepali: 'उ / उनी', category: 'PRONOUNS' },
+  { id: 308, word: '이것', romanization: 'Igeot', meaning: 'This thing', meaningNepali: 'यो (वस्तु)', category: 'PRONOUNS', particleOverride: 'EUL_REUL', particleTagOverride: '이것은 · 이것을' },
+  { id: 309, word: '그것', romanization: 'Geugeot', meaning: 'That thing (near listener)', meaningNepali: 'त्यो (नजिकको वस्तु)', category: 'PRONOUNS', particleOverride: 'EUL_REUL', particleTagOverride: '그것은 · 그것을' },
+  { id: 310, word: '저것', romanization: 'Jeogeot', meaning: 'That thing (over there)', meaningNepali: 'ऊ त्यो (टाढाको वस्तु)', category: 'PRONOUNS', particleOverride: 'EUL_REUL', particleTagOverride: '저것은 · 저것을' },
+  { id: 311, word: '여기', romanization: 'Yeogi', meaning: 'Here (this place)', meaningNepali: 'यहाँ', category: 'PRONOUNS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '여기에 · 여기서' },
+  { id: 312, word: '거기', romanization: 'Geogi', meaning: 'There (near listener)', meaningNepali: 'त्यहाँ', category: 'PRONOUNS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '거기에 · 거기서' },
+  { id: 313, word: '저기', romanization: 'Jeogi', meaning: 'Over there (far)', meaningNepali: 'उता / त्यहाँ टाढा', category: 'PRONOUNS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '저기에 · 저기서' },
+  { id: 314, word: '이쪽', romanization: 'Ijjok', meaning: 'This way / This side', meaningNepali: 'यतापट्टि / यो दिशा', category: 'PRONOUNS', particleOverride: 'EURO_MEANS_DIR', particleTagOverride: '이쪽으로' },
+  { id: 315, word: '그쪽', romanization: 'Geujjok', meaning: 'That way / Your side', meaningNepali: 'त्यतापट्टि / त्यो दिशा', category: 'PRONOUNS', particleOverride: 'EURO_MEANS_DIR', particleTagOverride: '그쪽으로' },
+  { id: 316, word: '저쪽', romanization: 'Jeojjok', meaning: 'That way over there', meaningNepali: 'उतापट्टि / पर दिशा', category: 'PRONOUNS', particleOverride: 'EURO_MEANS_DIR', particleTagOverride: '저쪽으로' },
+  { id: 317, word: '누구', romanization: 'Nugu', meaning: 'Who', meaningNepali: 'को / कसले', category: 'PRONOUNS', particleOverride: 'EUN_NEUN_I_GA', particleTagOverride: '누가 · 누구를' },
+  { id: 318, word: '무엇 / 뭐', romanization: 'Mueot / Mwo', meaning: 'What', meaningNepali: 'के', category: 'PRONOUNS', particleOverride: 'EUL_REUL', particleTagOverride: '무엇을 · 뭐가' },
+  { id: 319, word: '어디', romanization: 'Eodi', meaning: 'Where', meaningNepali: 'कहाँ', category: 'PRONOUNS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '어디에 · 어디서' },
+  { id: 320, word: '언제', romanization: 'Eonje', meaning: 'When', meaningNepali: 'कहिले', category: 'PRONOUNS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '언제 (समय)' },
+  { id: 321, word: '얼마', romanization: 'Eolma', meaning: 'How much (price)', meaningNepali: 'कति (मूल्य)', category: 'PRONOUNS' },
+  { id: 322, word: '몇', romanization: 'Myeot', meaning: 'How many / What number', meaningNepali: 'कति (संख्या)', category: 'PRONOUNS' },
+  { id: 323, word: '어느', romanization: 'Eoneu', meaning: 'Which (country/place)', meaningNepali: 'कुन (देश/ठाउँ)', category: 'PRONOUNS' },
+  { id: 324, word: '무슨', romanization: 'Museun', meaning: 'What kind of / Which', meaningNepali: 'कस्तो / कुन प्रकारको', category: 'PRONOUNS' },
+  { id: 325, word: '어떤', romanization: 'Eotteon', meaning: 'What kind of / Certain', meaningNepali: 'कस्तो / कुनै', category: 'PRONOUNS' },
+  { id: 326, word: '아무', romanization: 'Amu', meaning: 'Any / No one (with neg.)', meaningNepali: 'कुनै पनि / कोही पनि', category: 'PRONOUNS' },
+  { id: 327, word: '모두', romanization: 'Modu', meaning: 'Everyone / All', meaningNepali: 'सबैजना / सबै', category: 'PRONOUNS' },
+  { id: 328, word: '여러분', romanization: 'Yeoreobun', meaning: 'Everyone / Ladies and gentlemen', meaningNepali: 'तपाईंहरू सबैजना', category: 'PRONOUNS' },
+  { id: 329, word: '자기 / 본인', romanization: 'Jagi / Bonin', meaning: 'Oneself', meaningNepali: 'आफैँ / स्वयं', category: 'PRONOUNS' },
+  { id: 330, word: '남', romanization: 'Nam', meaning: 'Other people / Stranger', meaningNepali: 'अरू मान्छे / पराई', category: 'PRONOUNS' },
+
+  // ── 11. ADVERBS (부사: 331–365) ──
+  { id: 331, word: '아주 / 매우', romanization: 'Aju / Maeu', meaning: 'Very / Extremely', meaningNepali: 'धेरै / अत्यन्त', category: 'ADVERBS' },
+  { id: 332, word: '너무', romanization: 'Neomu', meaning: 'Too / So much', meaningNepali: 'ज्यादै / असाध्यै', category: 'ADVERBS' },
+  { id: 333, word: '정말 / 진짜', romanization: 'Jeongmal / Jinjja', meaning: 'Really / Truly', meaningNepali: 'साँच्चै / साँच्चिकै', category: 'ADVERBS' },
+  { id: 334, word: '많이', romanization: 'Manhi', meaning: 'A lot / Many', meaningNepali: 'धेरै (मात्रा)', category: 'ADVERBS' },
+  { id: 335, word: '조금', romanization: 'Jogeum', meaning: 'A little / Slightly', meaningNepali: 'अलिकति / थोरै', category: 'ADVERBS' },
+  { id: 336, word: '빨리', romanization: 'Ppalli', meaning: 'Quickly / Fast', meaningNepali: 'छिटो / चाँडै', category: 'ADVERBS' },
+  { id: 337, word: '천천히', romanization: 'Cheoncheonhi', meaning: 'Slowly', meaningNepali: 'बिस्तारै', category: 'ADVERBS' },
+  { id: 338, word: '자주', romanization: 'Jaju', meaning: 'Often / Frequently', meaningNepali: 'प्रायः / धेरैजसो', category: 'ADVERBS' },
+  { id: 339, word: '가끔', romanization: 'Gakkeum', meaning: 'Sometimes', meaningNepali: 'कहिलेकाहीँ', category: 'ADVERBS' },
+  { id: 340, word: '항상 / 늘', romanization: 'Hangsang / Neul', meaning: 'Always', meaningNepali: 'सधैँ / सधैँभरि', category: 'ADVERBS' },
+  { id: 341, word: '보통', romanization: 'Botong', meaning: 'Usually / Normally', meaningNepali: 'सामान्यतया', category: 'ADVERBS' },
+  { id: 342, word: '잘', romanization: 'Jal', meaning: 'Well / Properly', meaningNepali: 'राम्ररी / राम्रोसँग', category: 'ADVERBS' },
+  { id: 343, word: '안', romanization: 'An', meaning: 'Not (negation)', meaningNepali: 'होइन / न- (नकार)', category: 'ADVERBS' },
+  { id: 344, word: '못', romanization: 'Mot', meaning: 'Cannot (unable to)', meaningNepali: 'सक्दिनँ (असमर्थ)', category: 'ADVERBS' },
+  { id: 345, word: '벌써 / 이미', romanization: 'Beolsseo / Imi', meaning: 'Already', meaningNepali: 'पहिले नै / भइसक्यो', category: 'ADVERBS' },
+  { id: 346, word: '아직', romanization: 'Ajik', meaning: 'Still / Not yet', meaningNepali: 'अझै / बाँकी नै', category: 'ADVERBS' },
+  { id: 347, word: '같이 / 함께', romanization: 'Gachi / Hamkke', meaning: 'Together', meaningNepali: 'सँगै / एकसाथ', category: 'ADVERBS' },
+  { id: 348, word: '혼자', romanization: 'Honja', meaning: 'Alone / By oneself', meaningNepali: 'एक्लै', category: 'ADVERBS' },
+  { id: 349, word: '다시', romanization: 'Dasi', meaning: 'Again', meaningNepali: 'फेरि / पुनः', category: 'ADVERBS' },
+  { id: 350, word: '일찍', romanization: 'Iljjik', meaning: 'Early', meaningNepali: 'छिट्टै / बिहानै', category: 'ADVERBS' },
+  { id: 351, word: '늦게', romanization: 'Neutge', meaning: 'Late', meaningNepali: 'ढिलो गरी', category: 'ADVERBS' },
+  { id: 352, word: '바로', romanization: 'Baro', meaning: 'Right away / Directly', meaningNepali: 'तुरुन्तै / सिधै', category: 'ADVERBS' },
+  { id: 353, word: '꼭', romanization: 'Kkok', meaning: 'Surely / Definitely', meaningNepali: 'अवश्य / पक्कै', category: 'ADVERBS' },
+  { id: 354, word: '아마', romanization: 'Ama', meaning: 'Maybe / Perhaps', meaningNepali: 'सायद', category: 'ADVERBS' },
+  { id: 355, word: '그냥', romanization: 'Geunyang', meaning: 'Just / Without special reason', meaningNepali: 'त्यसै / यत्तिकै', category: 'ADVERBS' },
+  { id: 356, word: '다 / 모두', romanization: 'Da / Modu', meaning: 'All / Completely', meaningNepali: 'सबै / पूरै', category: 'ADVERBS' },
+  { id: 357, word: '가장 / 제일', romanization: 'Gajang / Jeil', meaning: 'Most / Best (superlative)', meaningNepali: 'सबैभन्दा', category: 'ADVERBS' },
+  { id: 358, word: '더', romanization: 'Deo', meaning: 'More', meaningNepali: 'अझ / अझै बढी', category: 'ADVERBS' },
+  { id: 359, word: '덜', romanization: 'Deol', meaning: 'Less', meaningNepali: 'कम / थोरै', category: 'ADVERBS' },
+  { id: 360, word: '열심히', romanization: 'Yeolsimhi', meaning: 'Hard / Diligently', meaningNepali: 'मेहनतसाथ / लगनशील भई', category: 'ADVERBS' },
+  { id: 361, word: '갑자기', romanization: 'Gapjagi', meaning: 'Suddenly', meaningNepali: 'अचानक', category: 'ADVERBS' },
+  { id: 362, word: '계속', romanization: 'Gyesok', meaning: 'Continuously / Keep on', meaningNepali: 'निरन्तर / लगातार', category: 'ADVERBS' },
+  { id: 363, word: '먼저', romanization: 'Meonjeo', meaning: 'First / Ahead', meaningNepali: 'पहिले / अगाडि', category: 'ADVERBS' },
+  { id: 364, word: '나중에', romanization: 'Najunge', meaning: 'Later', meaningNepali: 'पछि', category: 'ADVERBS' },
+  { id: 365, word: '방금 / 아까', romanization: 'Banggeum / Akka', meaning: 'Just now / A little while ago', meaningNepali: 'भर्खरै / एकछिन अघि', category: 'ADVERBS' },
+
+  // ── 12. EXTRA PLACES, FRUITS, VEGETABLES & FOOD (366–405) ──
+  { id: 366, word: '도서관', romanization: 'Doseogwan', meaning: 'Library', meaningNepali: 'पुस्तकालय', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PLACES', particleOverride: 'ESEO_ACTION_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 367, word: '공원', romanization: 'Gongwon', meaning: 'Park', meaningNepali: 'पार्क / बगैँचा', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PLACES', particleOverride: 'ESEO_ACTION_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 368, word: '카페', romanization: 'Kape', meaning: 'Cafe / Coffee shop', meaningNepali: 'क्याफे', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PLACES', particleOverride: 'ESEO_ACTION_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 369, word: '경찰서', romanization: 'Gyeongchalseo', meaning: 'Police station', meaningNepali: 'प्रहरी चौकी', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PLACES', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 370, word: '백화점', romanization: 'Baekhwajeom', meaning: 'Department store', meaningNepali: 'डिपार्टमेन्ट स्टोर', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PLACES', particleOverride: 'ESEO_ACTION_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 371, word: '교실', romanization: 'Gyosil', meaning: 'Classroom', meaningNepali: 'कक्षाकोठा', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PLACES', particleOverride: 'ESEO_ACTION_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 372, word: '영화관 / 극장', romanization: 'Yeonghwagwan / Geukjang', meaning: 'Cinema / Theater', meaningNepali: 'फिल्म हल / सिनेमाघर', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PLACES', particleOverride: 'ESEO_ACTION_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 373, word: '서점', romanization: 'Seojeom', meaning: 'Bookstore', meaningNepali: 'किताब पसल', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PLACES', particleOverride: 'ESEO_ACTION_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 374, word: '미용실', romanization: 'Miyongsil', meaning: 'Hair salon / Barber shop', meaningNepali: 'पार्लर / कपाल काट्ने पसल', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PLACES', particleOverride: 'ESEO_ACTION_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 375, word: '세탁소', romanization: 'Setakso', meaning: 'Laundry shop', meaningNepali: 'लुगा धुने पसल (लन्ड्री)', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PLACES', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 376, word: '배', romanization: 'Bae', meaning: 'Pear', meaningNepali: 'नास्पाती', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 377, word: '포도', romanization: 'Podo', meaning: 'Grape', meaningNepali: 'अंगुर', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 378, word: '딸기', romanization: 'Ttalgi', meaning: 'Strawberry', meaningNepali: 'स्ट्रबेरी', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 379, word: '귤 / 오렌지', romanization: 'Gyul / Orenji', meaning: 'Tangerine / Orange', meaningNepali: 'सुन्तला', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 380, word: '복숭아', romanization: 'Boksunga', meaning: 'Peach', meaningNepali: 'आरु', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 381, word: '감자', romanization: 'Gamja', meaning: 'Potato', meaningNepali: 'आलु', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 382, word: '고구마', romanization: 'Goguma', meaning: 'Sweet potato', meaningNepali: 'सखरखण्ड', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 383, word: '양파', romanization: 'Yangpa', meaning: 'Onion', meaningNepali: 'प्याज', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 384, word: '마늘', romanization: 'Maneul', meaning: 'Garlic', meaningNepali: 'लसुन', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 385, word: '당근', romanization: 'Danggeun', meaning: 'Carrot', meaningNepali: 'गाँजर', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 386, word: '오이', romanization: 'Oi', meaning: 'Cucumber', meaningNepali: 'काँक्रो', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 387, word: '토마토', romanization: 'Tomato', meaning: 'Tomato', meaningNepali: 'गोलभेडा', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 388, word: '배추', romanization: 'Baechu', meaning: 'Napa cabbage', meaningNepali: 'बन्दाकोबी', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 389, word: '고추', romanization: 'Gochu', meaning: 'Chili pepper', meaningNepali: 'खुर्सानी', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 390, word: '버섯', romanization: 'Beoseot', meaning: 'Mushroom', meaningNepali: 'च्याउ', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 391, word: '호박', romanization: 'Hobak', meaning: 'Pumpkin / Zucchini', meaningNepali: 'फर्सी', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 392, word: '상추', romanization: 'Sangchu', meaning: 'Lettuce', meaningNepali: 'साग (सलाद पात)', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 393, word: '레몬 / 망고', romanization: 'Remon / Manggo', meaning: 'Lemon / Mango', meaningNepali: 'कागती / आँप', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FRUITS_VEG', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 394, word: '주스', romanization: 'Juseu', meaning: 'Juice', meaningNepali: 'जुस', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FOOD_DRINK', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 395, word: '김밥', romanization: 'Gimbap', meaning: 'Seaweed rice roll', meaningNepali: 'किम्बाप (भात रोल)', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FOOD_DRINK', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 396, word: '떡볶이', romanization: 'Tteokbokki', meaning: 'Spicy rice cakes', meaningNepali: 'तक्पोक्की (पिरो परिकार)', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FOOD_DRINK', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 397, word: '삼겹살', romanization: 'Samgyeopsal', meaning: 'Pork belly BBQ', meaningNepali: 'साम्ग्यप्साल (पोलेको मासु)', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FOOD_DRINK', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 398, word: '과자', romanization: 'Gwaja', meaning: 'Snacks / Biscuits', meaningNepali: 'बिस्कुट / खाजा', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FOOD_DRINK', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 399, word: '아이스크림', romanization: 'Aiseukeurim', meaning: 'Ice cream', meaningNepali: 'आइसक्रिम', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FOOD_DRINK', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 400, word: '볶음밥', romanization: 'Bokkeumbap', meaning: 'Fried rice', meaningNepali: 'फ्राइड राइस (भुटेको भात)', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FOOD_DRINK', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 401, word: '김치찌개', romanization: 'Gimchijjigae', meaning: 'Kimchi stew', meaningNepali: 'किम्ची झोल/स्ट्यु', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FOOD_DRINK', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 402, word: '된장찌개', romanization: 'Doenjangjjigae', meaning: 'Soybean paste stew', meaningNepali: 'भटमास पेस्टको झोल', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FOOD_DRINK', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 403, word: '치킨', romanization: 'Chikin', meaning: 'Fried chicken', meaningNepali: 'फ्राइड चिकेन', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FOOD_DRINK', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 404, word: '피자', romanization: 'Pija', meaning: 'Pizza', meaningNepali: 'पिज्जा', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FOOD_DRINK', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 405, word: '샐러드', romanization: 'Saelleodeu', meaning: 'Salad', meaningNepali: 'सलाद', category: 'FOOD', posOverride: 'NOUN', nounTypeOverride: 'FOOD_DRINK', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+
+  // ── 13. OBJECTS, PEOPLE, NATURE, WEATHER & COUNTERS (406–455) ──
+  { id: 406, word: '지우개', romanization: 'Jiugae', meaning: 'Eraser', meaningNepali: 'इरेजर / मेटाउने', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 407, word: '의자', romanization: 'Uija', meaning: 'Chair', meaningNepali: 'कुर्सी', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 / 가' },
+  { id: 408, word: '책상', romanization: 'Chaeksang', meaning: 'Desk / Study table', meaningNepali: 'डेस्क / टेबल', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 / 위에' },
+  { id: 409, word: '열쇠', romanization: 'Yeolsoe', meaning: 'Key', meaningNepali: 'साँचो', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 410, word: '돈 / 현금', romanization: 'Don / Hyeongeum', meaning: 'Money / Cash', meaningNepali: 'पैसा / नगद', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 411, word: '문', romanization: 'Mun', meaning: 'Door', meaningNepali: 'ढोका', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 412, word: '창문', romanization: 'Changmun', meaning: 'Window', meaningNepali: 'झ्याल', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 413, word: '침대', romanization: 'Chimdae', meaning: 'Bed', meaningNepali: 'पलङ / ओछ्यान', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 414, word: '냉장고', romanization: 'Naengjanggo', meaning: 'Refrigerator', meaningNepali: 'फ्रिज', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 / 안에' },
+  { id: 415, word: '텔레비전', romanization: 'Tellebijeon', meaning: 'Television (TV)', meaningNepali: 'टेलिभिजन (टिभी)', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 416, word: '카메라 / 사진', romanization: 'Kamera / Sajin', meaning: 'Camera / Photo', meaningNepali: 'क्यामेरा / फोटो', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'EUL_REUL', particleTagOverride: '을 / (으)로' },
+  { id: 417, word: '선물', romanization: 'Seonmul', meaning: 'Gift / Present', meaningNepali: 'उपहार', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 418, word: '부모님', romanization: 'Bumonim', meaning: 'Parents', meaningNepali: 'आमाबुबा', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PEOPLE', particleOverride: 'HAGO_WITH', particleTagOverride: '은/는 · 께' },
+  { id: 419, word: '할아버지', romanization: 'Harabeoji', meaning: 'Grandfather', meaningNepali: 'हजुरबुबा', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PEOPLE', particleOverride: 'HAGO_WITH', particleTagOverride: '은/는 · 께' },
+  { id: 420, word: '할머니', romanization: 'Halmeoni', meaning: 'Grandmother', meaningNepali: 'हजुरआमा', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PEOPLE', particleOverride: 'HAGO_WITH', particleTagOverride: '은/는 · 께' },
+  { id: 421, word: '회사원', romanization: 'Hoesawon', meaning: 'Office worker', meaningNepali: 'कम्पनी कर्मचारी', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PEOPLE', particleOverride: 'EUN_NEUN_I_GA', particleTagOverride: '은/는 · 이에요' },
+  { id: 422, word: '아기 / 아이', romanization: 'Agi / Ai', meaning: 'Baby / Child', meaningNepali: 'शिशु / बच्चा', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PEOPLE', particleOverride: 'HAGO_WITH', particleTagOverride: '이/가 · 하고' },
+  { id: 423, word: '손님', romanization: 'Sonnim', meaning: 'Guest / Customer', meaningNepali: 'पाहुना / ग्राहक', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'PEOPLE', particleOverride: 'EUN_NEUN_I_GA', particleTagOverride: '이/가 · 께' },
+  { id: 424, word: '몸', romanization: 'Mom', meaning: 'Body', meaningNepali: 'शरीर', category: 'HEALTH', posOverride: 'NOUN', nounTypeOverride: 'HEALTH_BODY', particleOverride: 'EUN_NEUN_I_GA', particleTagOverride: '이 / 가' },
+  { id: 425, word: '귀', romanization: 'Gwi', meaning: 'Ear', meaningNepali: 'कान', category: 'HEALTH', posOverride: 'NOUN', nounTypeOverride: 'HEALTH_BODY', particleOverride: 'EUN_NEUN_I_GA', particleTagOverride: '이 / 가' },
+  { id: 426, word: '목 / 허리', romanization: 'Mok / Heori', meaning: 'Neck (throat) / Waist (back)', meaningNepali: 'घाँटी / कम्मर', category: 'HEALTH', posOverride: 'NOUN', nounTypeOverride: 'HEALTH_BODY', particleOverride: 'EUN_NEUN_I_GA', particleTagOverride: '이 / 가' },
+  { id: 427, word: '날씨', romanization: 'Nalssi', meaning: 'Weather', meaningNepali: 'मौसम', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER' },
+  { id: 428, word: '비', romanization: 'Bi', meaning: 'Rain', meaningNepali: 'वर्षा / पानी', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER' },
+  { id: 429, word: '눈', romanization: 'Nun', meaning: 'Snow', meaningNepali: 'हिउँ', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER' },
+  { id: 430, word: '바람', romanization: 'Baram', meaning: 'Wind', meaningNepali: 'हावा', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER' },
+  { id: 431, word: '하늘', romanization: 'Haneul', meaning: 'Sky', meaningNepali: 'आकाश', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER' },
+  { id: 432, word: '산', romanization: 'San', meaning: 'Mountain', meaningNepali: 'पहाड', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 433, word: '강', romanization: 'Gang', meaning: 'River', meaningNepali: 'नदी', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 434, word: '바다', romanization: 'Bada', meaning: 'Sea / Ocean', meaningNepali: 'समुद्र', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 / 에서' },
+  { id: 435, word: '나무', romanization: 'Namu', meaning: 'Tree', meaningNepali: 'रूख', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER' },
+  { id: 436, word: '꽃', romanization: 'Kkot', meaning: 'Flower', meaningNepali: 'फूल', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 이' },
+  { id: 437, word: '구름 / 해', romanization: 'Gureum / Hae', meaning: 'Cloud / Sun', meaningNepali: 'बादल / घाम (सूर्य)', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER' },
+  { id: 438, word: '달 / 별', romanization: 'Dal / Byeol', meaning: 'Moon / Star', meaningNepali: 'चन्द्रमा / तारा', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER' },
+  { id: 439, word: '봄', romanization: 'Bom', meaning: 'Spring (season)', meaningNepali: 'वसन्त ऋतु', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'TIME_NUMBERS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 (ऋतु)' },
+  { id: 440, word: '여름', romanization: 'Yeoreum', meaning: 'Summer (season)', meaningNepali: 'गर्मी ऋतु', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'TIME_NUMBERS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 (ऋतु)' },
+  { id: 441, word: '가을', romanization: 'Gaeul', meaning: 'Autumn / Fall', meaningNepali: 'शरद ऋतु', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'TIME_NUMBERS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 (ऋतु)' },
+  { id: 442, word: '겨울', romanization: 'Gyeoul', meaning: 'Winter (season)', meaningNepali: 'जाडो ऋतु', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'TIME_NUMBERS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 (ऋतु)' },
+  { id: 443, word: '주말 / 휴일', romanization: 'Jumal / Hyuil', meaning: 'Weekend / Holiday', meaningNepali: 'सप्ताहन्त / बिदाको दिन', category: 'NUMBERS', posOverride: 'NOUN', nounTypeOverride: 'TIME_NUMBERS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에' },
+  { id: 444, word: '생일', romanization: 'Saengil', meaning: 'Birthday', meaningNepali: 'जन्मदिन', category: 'NUMBERS', posOverride: 'NOUN', nounTypeOverride: 'TIME_NUMBERS', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에' },
+  { id: 445, word: '강아지 / 개', romanization: 'Gangaji / Gae', meaning: 'Puppy / Dog', meaningNepali: 'कुकुरको छाउरा / कुकुर', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER' },
+  { id: 446, word: '고양이', romanization: 'Goyangi', meaning: 'Cat', meaningNepali: 'बिरालो', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER' },
+  { id: 447, word: '빨간색 / 파란색', romanization: 'Ppalgansaek / Paransaek', meaning: 'Red / Blue color', meaningNepali: 'रातो / निलो रङ', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER' },
+  { id: 448, word: '하얀색 / 검은색', romanization: 'Hayansaek / Geomeunsaek', meaning: 'White / Black color', meaningNepali: 'सेतो / कालो रङ', category: 'NATURE', posOverride: 'NOUN', nounTypeOverride: 'NATURE_WEATHER' },
+  { id: 449, word: '개 (단위)', romanization: 'Gae', meaning: 'Counter for general items', meaningNepali: 'वटा (सामान गन्ने एकाइ)', category: 'NUMBERS', posOverride: 'NOUN', nounTypeOverride: 'TIME_NUMBERS' },
+  { id: 450, word: '명 / 분', romanization: 'Myeong / Bun', meaning: 'Counter for people (plain/polite)', meaningNepali: 'जना (मान्छे गन्ने एकाइ)', category: 'NUMBERS', posOverride: 'NOUN', nounTypeOverride: 'TIME_NUMBERS' },
+  { id: 451, word: '병 / 잔', romanization: 'Byeong / Jan', meaning: 'Bottle / Cup counter', meaningNepali: 'बोतल / कप एकाइ', category: 'NUMBERS', posOverride: 'NOUN', nounTypeOverride: 'TIME_NUMBERS' },
+  { id: 452, word: '권 / 장', romanization: 'Gwon / Jang', meaning: 'Book / Flat sheet counter', meaningNepali: 'थान / पाता एकाइ', category: 'NUMBERS', posOverride: 'NOUN', nounTypeOverride: 'TIME_NUMBERS' },
+  { id: 453, word: '안 / 밖', romanization: 'An / Bak', meaning: 'Inside / Outside', meaningNepali: 'भित्र / बाहिर', category: 'TRANSPORT', posOverride: 'NOUN', nounTypeOverride: 'TRANSPORT_DIR', particleOverride: 'E_TIME_PLACE', particleTagOverride: '에 / 으로' },
+  { id: 454, word: '음악 / 노래', romanization: 'Eumak / Norae', meaning: 'Music / Song', meaningNepali: 'संगीत / गीत', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'EUL_REUL', particleTagOverride: '을 / 를' },
+  { id: 455, word: '영화 / 사진', romanization: 'Yeonghwa / Sajin', meaning: 'Movie / Photograph', meaningNepali: 'चलचित्र (फिल्म) / फोटो', category: 'DAILY', posOverride: 'NOUN', nounTypeOverride: 'OBJECTS', particleOverride: 'EUL_REUL', particleTagOverride: '를 / 을' },
+
+  // ── 14. EXTRA CORE VERBS & ADJECTIVES (456–500) ──
+  { id: 456, word: '주다', romanization: 'Juda', meaning: 'To give', meaningNepali: 'दिनु', category: 'VERBS' },
+  { id: 457, word: '받다', romanization: 'Batda', meaning: 'To receive / Get', meaningNepali: 'पाउनु / लिनु', category: 'VERBS' },
+  { id: 458, word: '앉다', romanization: 'Anda', meaning: 'To sit down', meaningNepali: 'बस्नु', category: 'VERBS' },
+  { id: 459, word: '서다', romanization: 'Seoda', meaning: 'To stand', meaningNepali: 'उभिनु', category: 'VERBS' },
+  { id: 460, word: '걷다', romanization: 'Geotda', meaning: 'To walk', meaningNepali: 'हिँड्नु', category: 'VERBS' },
+  { id: 461, word: '뛰다 / 달리다', romanization: 'Ttwida / Dallida', meaning: 'To run / Jump', meaningNepali: 'दौडनु / उफ्रनु', category: 'VERBS' },
+  { id: 462, word: '열다', romanization: 'Yeolda', meaning: 'To open', meaningNepali: 'खोल्नु', category: 'VERBS' },
+  { id: 463, word: '닫다', romanization: 'Datda', meaning: 'To close / Shut', meaningNepali: 'बन्द गर्नु', category: 'VERBS' },
+  { id: 464, word: '씻다', romanization: 'Ssitda', meaning: 'To wash', meaningNepali: 'धुनु / पखाल्नु', category: 'VERBS' },
+  { id: 465, word: '배우다', romanization: 'Baeuda', meaning: 'To learn', meaningNepali: 'सिक्नु', category: 'VERBS' },
+  { id: 466, word: '가르치다', romanization: 'Gareuchida', meaning: 'To teach', meaningNepali: 'सिकाउनु / पढाउनु', category: 'VERBS' },
+  { id: 467, word: '좋아하다', romanization: 'Joahada', meaning: 'To like', meaningNepali: 'मन पराउनु', category: 'VERBS' },
+  { id: 468, word: '싫어하다', romanization: 'Sireohada', meaning: 'To dislike / Hate', meaningNepali: 'मन नपराउनु', category: 'VERBS' },
+  { id: 469, word: '살다', romanization: 'Salda', meaning: 'To live / Reside', meaningNepali: 'बस्नु / बाँच्नु', category: 'VERBS' },
+  { id: 470, word: '찾다', romanization: 'Chatda', meaning: 'To find / Look for', meaningNepali: 'खोज्नु / भेट्टाउनु', category: 'VERBS' },
+  { id: 471, word: '빌리다', romanization: 'Billida', meaning: 'To borrow / Rent', meaningNepali: 'सापट लिनु / भाडामा लिनु', category: 'VERBS' },
+  { id: 472, word: '돌려주다', romanization: 'Dollyeojuda', meaning: 'To give back / Return', meaningNepali: 'फिर्ता दिनु', category: 'VERBS' },
+  { id: 473, word: '찍다', romanization: 'Jjikda', meaning: 'To take (a photo) / Stamp', meaningNepali: 'फोटो खिच्नु / छाप लगाउनु', category: 'VERBS' },
+  { id: 474, word: '노래하다', romanization: 'Noraehada', meaning: 'To sing', meaningNepali: 'गीत गाउनु', category: 'VERBS' },
+  { id: 475, word: '여행하다', romanization: 'Yeohaenghada', meaning: 'To travel', meaningNepali: 'यात्रा गर्नु', category: 'VERBS' },
+  { id: 476, word: '놀다', romanization: 'Nolda', meaning: 'To play / Hang out', meaningNepali: 'खेल्नु / रमाइलो गर्नु', category: 'VERBS' },
+  { id: 477, word: '보내다', romanization: 'Bonaeda', meaning: 'To send / Spend time', meaningNepali: 'पठाउनु / समय बिताउनु', category: 'VERBS' },
+  { id: 478, word: '입다', romanization: 'Ipda', meaning: 'To wear (clothes)', meaningNepali: 'कपडा लगाउनु', category: 'VERBS' },
+  { id: 479, word: '신다', romanization: 'Sinda', meaning: 'To wear (shoes/socks)', meaningNepali: 'जुत्ता / मोजा लगाउनु', category: 'VERBS' },
+  { id: 480, word: '쓰다 (모자/안경)', romanization: 'Sseuda', meaning: 'To wear (hat/glasses)', meaningNepali: 'टोपी / चश्मा लगाउनु', category: 'VERBS' },
+  { id: 481, word: '벗다', romanization: 'Beotda', meaning: 'To take off (clothes/shoes)', meaningNepali: 'फुकाल्नु / खोल्नु', category: 'VERBS' },
+  { id: 482, word: '만들다', romanization: 'Mandeulda', meaning: 'To make / Create', meaningNepali: 'बनाउनु', category: 'VERBS' },
+  { id: 483, word: '따뜻하다', romanization: 'Ttatteuthada', meaning: 'To be warm', meaningNepali: 'न्यानो हुनु', category: 'ADJECTIVES' },
+  { id: 484, word: '시원하다', romanization: 'Siwonhada', meaning: 'To be cool / Refreshing', meaningNepali: 'शीतल / चिसो-आनन्द हुनु', category: 'ADJECTIVES' },
+  { id: 485, word: '예쁘다', romanization: 'Yeppeuda', meaning: 'To be pretty / Beautiful', meaningNepali: 'सुन्दर हुनु', category: 'ADJECTIVES' },
+  { id: 486, word: '멋있다', romanization: 'Meositda', meaning: 'To be cool / Handsome', meaningNepali: 'ह्यान्डसम / आकर्षक हुनु', category: 'ADJECTIVES' },
+  { id: 487, word: '재미있다', romanization: 'Jaemiitda', meaning: 'To be fun / Interesting', meaningNepali: 'रमाइलो हुनु', category: 'ADJECTIVES' },
+  { id: 488, word: '재미없다', romanization: 'Jaemieoptda', meaning: 'To be boring', meaningNepali: 'बोर लाग्दो हुनु', category: 'ADJECTIVES' },
+  { id: 489, word: '높다', romanization: 'Nopda', meaning: 'To be high / Tall', meaningNepali: 'अग्लो हुनु', category: 'ADJECTIVES' },
+  { id: 490, word: '낮다', romanization: 'Natda', meaning: 'To be low', meaningNepali: 'होचो हुनु', category: 'ADJECTIVES' },
+  { id: 491, word: '길다', romanization: 'Gilda', meaning: 'To be long', meaningNepali: 'लामो हुनु', category: 'ADJECTIVES' },
+  { id: 492, word: '짧다', romanization: 'Jjalda', meaning: 'To be short (length)', meaningNepali: 'छोटो हुनु', category: 'ADJECTIVES' },
+  { id: 493, word: '넓다', romanization: 'Neolda', meaning: 'To be wide / Spacious', meaningNepali: 'फराकिलो हुनु', category: 'ADJECTIVES' },
+  { id: 494, word: '좁다', romanization: 'Jopda', meaning: 'To be narrow / Cramped', meaningNepali: 'साँघुरो हुनु', category: 'ADJECTIVES' },
+  { id: 495, word: '무겁다', romanization: 'Mugeopda', meaning: 'To be heavy', meaningNepali: 'गह्रौँ हुनु', category: 'ADJECTIVES' },
+  { id: 496, word: '가볍다', romanization: 'Gabyeopda', meaning: 'To be light (weight)', meaningNepali: 'हलुका हुनु', category: 'ADJECTIVES' },
+  { id: 497, word: '똑똑하다', romanization: 'Ttokttokhada', meaning: 'To be smart / Clever', meaningNepali: 'बाठो / चतुर हुनु', category: 'ADJECTIVES' },
+  { id: 498, word: '배고프다', romanization: 'Baegopeuda', meaning: 'To be hungry', meaningNepali: 'भोक लाग्नु', category: 'ADJECTIVES' },
+  { id: 499, word: '목마르다', romanization: 'Mokmareuda', meaning: 'To be thirsty', meaningNepali: 'तिर्खा लाग्नु', category: 'ADJECTIVES' },
+  { id: 500, word: '심심하다', romanization: 'Simsimhada', meaning: 'To be bored', meaningNepali: 'अल्छी लाग्नु / बोर हुनु', category: 'ADJECTIVES' },
 ];
+
+export const KOREAN_500_COMMON_WORDS = KOREAN_300_COMMON_WORDS;

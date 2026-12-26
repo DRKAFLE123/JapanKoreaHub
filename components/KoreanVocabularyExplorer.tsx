@@ -2,15 +2,18 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  BookOpen, Search, Volume2, ChevronDown, ChevronRight, ChevronLeft, MessageSquare, Globe, Award, ListFilter, BookCheck, X, FileText, Printer, Book, Check, ArrowRight, Sparkles, Lightbulb
+  BookOpen, Search, Volume2, ChevronDown, ChevronRight, ChevronLeft, MessageSquare, Globe, Award, ListFilter, BookCheck, X, FileText, Printer, Book, Check, ArrowRight, Sparkles, Lightbulb, Eye, EyeOff
 } from 'lucide-react';
 import {
   KOREAN_VOCAB_DATA, KoreanVocabItem, EPS_LESSON_TITLES,
   getKoreanVocabByLevel, getKoreanVocabByLevelAndLesson,
   getAvailableKoreanLevels, getAvailableKoreanLessons
 } from '@/lib/korean-vocab';
+import { TOPIK1_LESSONS_DATA } from '@/lib/topik1-curriculum-data';
 import { getGrammarGuide, LessonGrammarGuide } from '@/lib/grammar-guide';
 import { isWordMarked, toggleMarkedWord, getAuthUser } from '@/lib/practice-later';
+import { getSavedLessonProgress, saveLessonProgress } from '@/lib/learn-session';
+import { speakText } from '@/lib/tts-player';
 import { Bookmark, Lock } from 'lucide-react';
 
 
@@ -60,18 +63,47 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
   const [showGrammarModal, setShowGrammarModal] = useState<boolean>(false);
   const [showShortNoteModal, setShowShortNoteModal] = useState<boolean>(false);
   const [mobileLessonMenuOpen, setMobileLessonMenuOpen] = useState<boolean>(false);
+  const [hideLessonMeanings, setHideLessonMeanings] = useState<boolean>(false);
+  const [revealedVocabIds, setRevealedVocabIds] = useState<Set<string>>(new Set());
+  const [posFilter, setPosFilter] = useState<'ALL' | 'Noun' | 'Verb' | 'Adjective' | 'Pronoun' | 'Adverb'>('ALL');
+
+  const toggleVocabReveal = (id: string) => {
+    setRevealedVocabIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const mainRef = React.useRef<HTMLDivElement | null>(null);
   const vocabListRef = React.useRef<HTMLDivElement | null>(null);
   const grammarListRef = React.useRef<HTMLDivElement | null>(null);
+  const hasRestoredLessonRef = React.useRef<string | null>(null);
 
   useEffect(() => {
+    const targetLvl = preselectedLevel || selectedLevel;
     if (preselectedLevel) {
       setSelectedLevel(preselectedLevel);
-      setSelectedLesson(preselectedLevel.startsWith('EPS') ? 6 : 1);
+      setPosFilter('ALL');
+    }
+    const lessons = getAvailableKoreanLessons(targetLvl);
+    const saved = getSavedLessonProgress('korea', targetLvl);
+    if (saved && lessons.includes(saved.lesson)) {
+      setSelectedLesson(saved.lesson);
+      setActiveLessonTab(saved.tab);
+    } else {
+      setSelectedLesson(targetLvl.startsWith('EPS') ? 6 : (lessons[0] || 1));
       setActiveLessonTab('VOCAB');
     }
+    hasRestoredLessonRef.current = targetLvl;
   }, [preselectedLevel]);
+
+  // Persist current lesson and tab for this level
+  useEffect(() => {
+    if (hasRestoredLessonRef.current !== selectedLevel) return;
+    saveLessonProgress('korea', selectedLevel, selectedLesson, activeLessonTab);
+  }, [selectedLevel, selectedLesson, activeLessonTab]);
 
   // Auto instant scroll to top of new lesson (Item #1) inside container when selectedLesson changes
   useEffect(() => {
@@ -85,7 +117,7 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
   const allLevelVocab = getKoreanVocabByLevel(selectedLevel);
   const grammarGuide = getGrammarGuide('KOREAN', selectedLevel, selectedLesson);
 
-  const filteredVocab = searchQuery
+  const baseVocab = searchQuery
     ? allLevelVocab.filter(v =>
         v.word.includes(searchQuery) ||
         v.romanization.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -94,19 +126,20 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
       )
     : lessonVocab;
 
+  const filteredVocab = posFilter === 'ALL'
+    ? baseVocab
+    : baseVocab.filter(v => (v.partOfSpeech || '').toLowerCase() === posFilter.toLowerCase());
+
   const playPronunciation = (word: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = 'ko-KR';
-      window.speechSynthesis.speak(utterance);
-    }
+    speakText(word, { lang: 'ko-KR', rate: 0.85 });
   };
 
   const getLessonTitle = (level: KoreanVocabItem['level'], lessonNum: number): string => {
     if (level === 'EPS' || level?.startsWith('EPS_')) {
       return EPS_LESSON_TITLES[lessonNum] || `Lesson ${lessonNum}`;
     }
+    const topik1Meta = TOPIK1_LESSONS_DATA.find(l => l.lesson === lessonNum);
+    if (topik1Meta) return topik1Meta.title;
     return TOPIK_LESSON_TOPICS[`${level}-${lessonNum}`] || `Lesson ${lessonNum}`;
   };
 
@@ -172,10 +205,11 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
           </div>
         </div>
 
-        {/* Right Column: White Book Paper Mode Reading Content (Scrollable fixed height) */}
-        <div id="korean-vocab-content-area" ref={mainRef} className="lg:col-span-3 bg-white text-slate-900 border border-slate-200/90 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-2xl space-y-3 sm:space-y-4 font-sans scroll-mt-24 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)] lg:max-h-[calc(100vh-6rem)] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
+        {/* Right Column: Clean Compact Book Paper Reading Content */}
+        <div id="korean-vocab-content-area" ref={mainRef} className="lg:col-span-3 bg-white text-slate-900 border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-2.5 font-sans scroll-mt-24 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)] lg:max-h-[calc(100vh-6rem)] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
           {/* Header & In-Page View Switcher Tabs (Vocab vs Grammar) */}
-          <div className="pb-3 border-b border-slate-200">
+          <div className="pb-2.5 border-b border-slate-200">
+
             {/* Mobile Header: Single Merged Lesson Dropdown as the Main Title + Tab Switcher */}
             <div className="lg:hidden space-y-2.5">
               <div className="flex items-center justify-between gap-2">
@@ -187,6 +221,30 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
                     ({availableLessons.length} Lessons)
                   </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHideLessonMeanings(!hideLessonMeanings);
+                    setRevealedVocabIds(new Set());
+                  }}
+                  className={`text-[11px] font-extrabold flex items-center gap-1 cursor-pointer px-2 py-0.5 rounded-lg border transition-all shrink-0 ${
+                    hideLessonMeanings
+                      ? 'bg-amber-100 text-amber-950 border-amber-300 shadow-2xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200/90'
+                  }`}
+                >
+                  {hideLessonMeanings ? (
+                    <>
+                      <EyeOff className="w-3 h-3 text-amber-800" />
+                      <span>Hidden</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="w-3 h-3 text-slate-600" />
+                      <span>Hide</span>
+                    </>
+                  )}
+                </button>
               </div>
 
               {/* Lesson Dropdown (Serves as the Single, Interactive Lesson Header on Mobile) */}
@@ -281,42 +339,70 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
               </div>
             </div>
 
-            {/* Desktop Header: Clean Title on Left + Tabs on Right */}
+            {/* Desktop Header: Compact Single-Row Title + Controls */}
             <div className="hidden lg:flex items-center justify-between gap-3">
-              <div>
-                <div className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-emerald-700">
+              <div className="min-w-0">
+                <div className="text-[10px] font-black uppercase tracking-wider text-emerald-700 leading-tight">
                   {LEVEL_LABELS[selectedLevel]}
                 </div>
-                <h2 className="text-base sm:text-xl font-black text-slate-900 mt-0.5">
+                <h2 className="text-sm sm:text-base font-black text-slate-900 truncate mt-0.5">
                   {searchQuery ? 'Search Results' : `Lesson ${selectedLesson}: ${getLessonTitle(selectedLevel, selectedLesson)}`}
                 </h2>
               </div>
 
-              {/* In-Page Tab Switcher (Vocabulary vs Grammar) */}
-              <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
-                  onClick={() => setActiveLessonTab('VOCAB')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    activeLessonTab === 'VOCAB'
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                  type="button"
+                  onClick={() => {
+                    setHideLessonMeanings(!hideLessonMeanings);
+                    setRevealedVocabIds(new Set());
+                  }}
+                  className={`text-xs font-extrabold flex items-center gap-1.5 cursor-pointer px-2.5 py-1.5 rounded-xl border transition-all ${
+                    hideLessonMeanings
+                      ? 'bg-amber-100 text-amber-950 border-amber-300'
+                      : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border-slate-200'
                   }`}
+                  title={hideLessonMeanings ? 'Click to show all meanings' : 'Click to hide meanings while reading'}
                 >
-                  <Book className="w-3.5 h-3.5" />
-                  <span>Vocabulary ({filteredVocab.length})</span>
+                  {hideLessonMeanings ? (
+                    <>
+                      <EyeOff className="w-3.5 h-3.5 text-amber-800" />
+                      <span>Hidden</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="w-3.5 h-3.5 text-slate-600" />
+                      <span>Hide Meanings</span>
+                    </>
+                  )}
                 </button>
 
-                <button
-                  onClick={() => setActiveLessonTab('GRAMMAR')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    activeLessonTab === 'GRAMMAR'
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <BookCheck className="w-3.5 h-3.5" />
-                  <span>Chapter Grammar ({grammarGuide?.grammarPoints.length || 0})</span>
-                </button>
+                {/* In-Page Tab Switcher (Vocabulary vs Grammar) */}
+                <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0">
+                  <button
+                    onClick={() => setActiveLessonTab('VOCAB')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      activeLessonTab === 'VOCAB'
+                        ? 'bg-emerald-600 text-white shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Book className="w-3.5 h-3.5" />
+                    <span>Vocab ({filteredVocab.length})</span>
+                  </button>
+
+                  <button
+                    onClick={() => setActiveLessonTab('GRAMMAR')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      activeLessonTab === 'GRAMMAR'
+                        ? 'bg-emerald-600 text-white shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <BookCheck className="w-3.5 h-3.5" />
+                    <span>Grammar ({grammarGuide?.grammarPoints.length || 0})</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -371,17 +457,36 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
             </div>
           )}
 
-          {/* Search Bar for Vocabulary View */}
+          {/* Compact Filter & Search Row for Vocabulary View */}
           {activeLessonTab === 'VOCAB' && (
-            <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Search Korean / English / Nepali..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 transition-all font-sans"
-              />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+                {(['ALL', 'Noun', 'Verb', 'Adjective', 'Pronoun', 'Adverb'] as const).map((pos) => (
+                  <button
+                    key={pos}
+                    type="button"
+                    onClick={() => setPosFilter(pos)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap cursor-pointer border transition-all ${
+                      posFilter === pos
+                        ? 'bg-emerald-600 text-white border-emerald-500 shadow-2xs'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {pos === 'ALL' ? 'All' : pos}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative w-full sm:w-56 shrink-0">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Search Korean / English / Nepali..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 transition-all font-sans"
+                />
+              </div>
             </div>
           )}
 
@@ -457,7 +562,11 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
                                     {groupName}
                                   </h3>
                                   <p className={`text-[10px] font-semibold ${isCulture ? 'text-purple-200' : 'text-slate-500'}`}>
-                                    {isCulture ? 'Official Culture & Information Section Vocabulary' : 'Official HRD Korea Textbook Vocabulary Section'}
+                                    {isCulture
+                                      ? 'Official Culture & Information Section Vocabulary'
+                                      : selectedLevel.startsWith('TOPIK')
+                                        ? `${LEVEL_LABELS[selectedLevel]} • Vocabulary Section`
+                                        : 'Official HRD Korea Textbook Vocabulary Section'}
                                   </p>
                                 </div>
                               </div>
@@ -478,7 +587,7 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
                                     vocab.isCultureVocab ? 'border-purple-200 hover:border-purple-500 bg-purple-50/20' : 'border-slate-200/90 hover:border-emerald-500/80'
                                   }`}
                                 >
-                                  <div className="space-y-1">
+                                  <div className="space-y-1.5">
                                     <div className="flex items-center justify-between gap-1.5">
                                       <div className="flex items-center gap-1.5 min-w-0">
                                         <span className={`w-5 h-5 rounded-md font-black text-[10px] flex items-center justify-center shrink-0 ${
@@ -489,13 +598,6 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
                                         <span className="text-base sm:text-lg font-black font-kr text-slate-900 leading-none truncate">
                                           {vocab.word}
                                         </span>
-                                        <button
-                                          onClick={() => playPronunciation(vocab.word)}
-                                          className="p-1 rounded-md bg-slate-100 hover:bg-emerald-600 text-slate-600 hover:text-white border border-slate-200 transition-all cursor-pointer shrink-0"
-                                          title="Play pronunciation"
-                                        >
-                                          <Volume2 className="w-3 h-3" />
-                                        </button>
                                       </div>
 
                                       <div className="flex items-center gap-1 shrink-0">
@@ -543,9 +645,44 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
                                       {vocab.romanization}
                                     </div>
 
-                                    <div className="text-xs font-bold text-slate-800 pt-0.5 space-y-0.5">
-                                      <div className="text-slate-900">🇬🇧 {vocab.meaning}</div>
-                                      <div className="text-amber-900 font-black">🇳🇵 {vocab.meaningNepali}</div>
+                                    {/* Meaning row with speaker icon on the right */}
+                                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                                      {hideLessonMeanings && !revealedVocabIds.has(vocab.id) ? (
+                                        <button
+                                          type="button"
+                                          onClick={() => toggleVocabReveal(vocab.id)}
+                                          className="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-[11px] font-extrabold transition-all flex items-center gap-1 cursor-pointer"
+                                          title="Click to reveal meaning"
+                                        >
+                                          <Eye className="w-3 h-3 text-slate-600" />
+                                          <span>Meaning</span>
+                                        </button>
+                                      ) : (
+                                        <div className="text-xs font-bold text-slate-800 space-y-0.5 min-w-0 flex-1">
+                                          <div className="text-slate-900">🇬🇧 {vocab.meaning}</div>
+                                          <div className="text-amber-900 font-black flex items-center gap-1.5 flex-wrap">
+                                            <span>🇳🇵 {vocab.meaningNepali}</span>
+                                            {hideLessonMeanings && (
+                                              <button
+                                                type="button"
+                                                onClick={() => toggleVocabReveal(vocab.id)}
+                                                className="text-[10px] font-semibold text-slate-400 hover:text-slate-700 hover:underline cursor-pointer"
+                                              >
+                                                (hide)
+                                              </button>
+                                            )}
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      <button
+                                        type="button"
+                                        onClick={() => playPronunciation(vocab.word)}
+                                        className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 transition-all cursor-pointer shrink-0"
+                                        title="Play pronunciation"
+                                      >
+                                        <Volume2 className="w-3.5 h-3.5" />
+                                      </button>
                                     </div>
                                   </div>
 
@@ -599,7 +736,11 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
               <div className="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-xs text-teal-950 font-bold flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <BookCheck className="w-4 h-4 text-teal-700 shrink-0" />
-                  <span>Official HRD Korea Lesson {selectedLesson} Grammar Syllabus</span>
+                  <span>
+                    {selectedLevel.startsWith('TOPIK')
+                      ? `${LEVEL_LABELS[selectedLevel]} • Lesson ${selectedLesson} Grammar`
+                      : `Official HRD Korea Lesson ${selectedLesson} Grammar Syllabus`}
+                  </span>
                 </div>
                 <span className="px-2.5 py-0.5 rounded-full bg-teal-700 text-white font-black text-[10px]">
                   Lesson {selectedLesson}

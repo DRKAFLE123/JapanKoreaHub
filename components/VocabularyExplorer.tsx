@@ -19,8 +19,10 @@ import { JAPANESE_100_GRAMMAR_BASICS, BasicGrammarItem } from '@/lib/japanese-10
 import { KANJI_1000_DATA, Kanji1000Item } from '@/lib/kanji-1000-data';
 import { KanjiPracticeModal } from '@/components/KanjiPracticeModal';
 import { isWordMarked, toggleMarkedWord, getAuthUser } from '@/lib/practice-later';
+import { getLearnSession, updateLearnSession, getSavedLessonProgress, saveLessonProgress } from '@/lib/learn-session';
 import AuthSheet from '@/components/auth/AuthSheet';
 import SignupGate from '@/components/gates/SignupGate';
+import { speakText } from '@/lib/tts-player';
 
 const LEVEL_LABELS: Record<string, string> = {
   BASICS: '🎯 Japanese Basics (Kana, Rules & Kanji Radicals)',
@@ -143,19 +145,33 @@ export const VocabularyExplorer: React.FC<VocabularyExplorerProps> = ({ preselec
     });
   };
 
+  const hasRestoredJpRef = useRef<string | null>(null);
+
   React.useEffect(() => {
+    const targetLevel = preselectedLevel || selectedLevel;
     if (preselectedLevel) {
       setSelectedLevel(preselectedLevel);
-      if (preselectedLevel !== 'BASICS' && preselectedLevel !== 'KANJI_1000') {
-        if (preselectedLevel === 'JFT') {
-          setSelectedLesson(1);
-        } else {
-          const targetLvl = (preselectedLevel === 'N2' || preselectedLevel === 'N1') ? 'N3' : preselectedLevel;
-          const available = getAvailableLessonsForLevel(targetLvl);
-          if (available.length > 0) setSelectedLesson(available[0]);
+    }
+    if (targetLevel === 'BASICS') {
+      const savedBasics = getLearnSession().japanBasicsSubTab as BasicsSubTab | undefined;
+      if (savedBasics) setBasicsSubTab(savedBasics);
+    } else if (targetLevel !== 'KANJI_1000') {
+      const saved = getSavedLessonProgress('japan', targetLevel);
+      if (targetLevel === 'JFT') {
+        setSelectedLesson(saved ? saved.lesson : 1);
+      } else {
+        const lookupLvl = (targetLevel === 'N2' || targetLevel === 'N1') ? 'N3' : targetLevel;
+        const available = getAvailableLessonsForLevel(lookupLvl);
+        if (saved && available.includes(saved.lesson)) {
+          setSelectedLesson(saved.lesson);
+          setActiveLessonTab(saved.tab);
+        } else if (available.length > 0) {
+          setSelectedLesson(available[0]);
+          setActiveLessonTab('VOCAB');
         }
       }
     }
+    hasRestoredJpRef.current = targetLevel;
   }, [preselectedLevel]);
 
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -183,17 +199,20 @@ export const VocabularyExplorer: React.FC<VocabularyExplorerProps> = ({ preselec
   const [grammarSearchQuery, setGrammarSearchQuery] = useState<string>('');
 
   const [mobileLessonMenuOpen, setMobileLessonMenuOpen] = useState<boolean>(false);
+
+  React.useEffect(() => {
+    if (hasRestoredJpRef.current !== selectedLevel) return;
+    if (selectedLevel === 'BASICS') {
+      updateLearnSession({ japanBasicsSubTab: basicsSubTab });
+    } else if (selectedLevel !== 'KANJI_1000') {
+      saveLessonProgress('japan', selectedLevel, selectedLesson, activeLessonTab);
+    }
+  }, [selectedLevel, selectedLesson, activeLessonTab, basicsSubTab]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playingTrack, setPlayingTrack] = useState<'vocab' | 'dialogue' | 'drill' | null>(null);
 
   const playPronunciation = (text: string, lang = 'ja-JP') => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = lang;
-      utterance.rate = 0.85;
-      window.speechSynthesis.speak(utterance);
-    }
+    speakText(text, { lang: lang === 'ko-KR' ? 'ko-KR' : 'ja-JP', rate: 0.85 });
   };
 
   const renderKanaCard = (item: KanaItem, color = 'text-rose-600') => (
@@ -224,11 +243,10 @@ export const VocabularyExplorer: React.FC<VocabularyExplorerProps> = ({ preselec
     const audio = new Audio(url);
     audioRef.current = audio;
     audio.play().catch(() => {
-      if ('speechSynthesis' in window) {
-        const utt = new SpeechSynthesisUtterance(`レッスン ${selectedLesson} の ${trackType === 'vocab' ? '単語' : trackType === 'dialogue' ? '会話' : '練習'} です。`);
-        utt.lang = 'ja-JP';
-        window.speechSynthesis.speak(utt);
-      }
+      speakText(`レッスン ${selectedLesson} の ${trackType === 'vocab' ? '単語' : trackType === 'dialogue' ? '会話' : '練習'} です。`, {
+        lang: 'ja-JP',
+        rate: 0.85,
+      });
     });
     audio.onended = () => setPlayingTrack(null);
     setPlayingTrack(trackType);

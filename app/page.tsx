@@ -11,8 +11,20 @@ export default function HomePage() {
   const [mountedCountry, setMountedCountry] = useState<'japan' | 'korea'>('japan');
 
   useEffect(() => {
-    // Detect preferred country from localStorage or activeCountry context
-    const saved = (localStorage.getItem('jkh_user_selected_country') ||
+    // Detect preferred country (per-user first, then device, then activeCountry context)
+    let userCountry: string | null = null;
+    try {
+      const savedUser = localStorage.getItem('jkh_user');
+      if (savedUser) {
+        const parsed = JSON.parse(savedUser);
+        if (parsed?.email) {
+          userCountry = localStorage.getItem(`jkh_country_${parsed.email.toLowerCase()}`);
+        }
+      }
+    } catch {}
+
+    const saved = (userCountry ||
+      localStorage.getItem('jkh_user_selected_country') ||
       localStorage.getItem('jkh_country') ||
       (activeCountry === 'korea' ? 'korea' : 'japan')) as 'japan' | 'korea';
 

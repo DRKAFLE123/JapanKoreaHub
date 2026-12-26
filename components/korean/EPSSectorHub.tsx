@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Factory, Leaf, HardHat, Waves, ShieldCheck, ChevronRight, BookOpen, Volume2, Award, Search, Globe, Zap } from 'lucide-react';
 import { getKoreanVocabByLevel, getKoreanVocabByIndustry, KoreanVocabItem, KoreanVocabLevel } from '@/lib/korean-vocab';
+import { playKoreanAudio } from '@/lib/tts-player';
 
 // ─────────────────────────────────────────────────────────────────────
 // EPS-TOPIK Industry Sector Hub
@@ -165,13 +166,7 @@ const EPS_SECTORS: EPS_Sector[] = [
 ];
 
 function playKorean(text: string) {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR';
-    u.rate = 0.85;
-    window.speechSynthesis.speak(u);
-  }
+  playKoreanAudio(text);
 }
 
 interface EPSSectorHubProps {

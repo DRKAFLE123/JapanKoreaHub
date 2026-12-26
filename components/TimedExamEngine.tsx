@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import ComingSoonModal from '@/components/ui/ComingSoonModal';
+import { speakText } from '@/lib/tts-player';
 import {
   Clock,
   Flag,
@@ -639,45 +640,22 @@ export const TimedExamEngine: React.FC<TimedExamEngineProps> = ({
 
     const spokenText = currentQ.audioScript || currentQ.prompt;
 
+    const fallbackSpeak = () => {
+      speakText(spokenText, {
+        lang: activeLanguage === 'JAPANESE' ? 'ja-JP' : 'ko-KR',
+        rate: 0.9,
+        onEnd: () => setIsPlayingAudio(false),
+        onError: () => setIsPlayingAudio(false),
+      });
+    };
+
     if (currentQ.audioUrl) {
       const audio = new Audio(currentQ.audioUrl);
       audio.onended = () => setIsPlayingAudio(false);
-      audio.onerror = () => {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(spokenText);
-          utterance.lang = activeLanguage === 'JAPANESE' ? 'ja-JP' : 'ko-KR';
-          utterance.rate = 0.9;
-          utterance.onend = () => setIsPlayingAudio(false);
-          utterance.onerror = () => setIsPlayingAudio(false);
-          window.speechSynthesis.speak(utterance);
-        } else {
-          setIsPlayingAudio(false);
-        }
-      };
-      audio.play().catch(() => {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(spokenText);
-          utterance.lang = activeLanguage === 'JAPANESE' ? 'ja-JP' : 'ko-KR';
-          utterance.rate = 0.9;
-          utterance.onend = () => setIsPlayingAudio(false);
-          utterance.onerror = () => setIsPlayingAudio(false);
-          window.speechSynthesis.speak(utterance);
-        } else {
-          setIsPlayingAudio(false);
-        }
-      });
-    } else if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(spokenText);
-      utterance.lang = activeLanguage === 'JAPANESE' ? 'ja-JP' : 'ko-KR';
-      utterance.rate = 0.9;
-      utterance.onend = () => setIsPlayingAudio(false);
-      utterance.onerror = () => setIsPlayingAudio(false);
-      window.speechSynthesis.speak(utterance);
+      audio.onerror = fallbackSpeak;
+      audio.play().catch(fallbackSpeak);
     } else {
-      setIsPlayingAudio(false);
+      fallbackSpeak();
     }
   };
 

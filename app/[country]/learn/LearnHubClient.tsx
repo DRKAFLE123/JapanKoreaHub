@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { LevelHubDashboard, LevelType, LevelSubTab } from '@/components/LevelHubDashboard';
 import { KoreanHubDashboard, KoreanLevelType, KoreanSubTab } from '@/components/KoreanHubDashboard';
+import { getLearnSession, updateLearnSession } from '@/lib/learn-session';
 
 type Country = 'japan' | 'korea';
 
@@ -114,7 +115,7 @@ const KOREAN_TAB_SLUGS: Record<KoreanSubTab, string> = {
   BASICS_TEST: 'placement-test',
   BASICS_ALPHABET: 'alphabet',
   GRAMMAR_100: 'grammar-100',
-  COMMON_300: 'words-300',
+  COMMON_300: 'words-500',
   EXAMS: 'exams',
   EXAM_GUIDE: 'guide',
   SECTION_PRACTICE: 'practice',
@@ -133,11 +134,23 @@ const KOREAN_SLUG_TO_TAB: Record<string, KoreanSubTab> = {
   'placement-test': 'BASICS_TEST',
   alphabet: 'BASICS_ALPHABET',
   'grammar-100': 'GRAMMAR_100',
+  'words-500': 'COMMON_300',
   'words-300': 'COMMON_300',
   guide: 'EXAM_GUIDE',
   practice: 'SECTION_PRACTICE',
   'section-practice': 'SECTION_PRACTICE',
 };
+
+const KOREAN_BASICS_VALID_TABS: KoreanSubTab[] = [
+  'BASICS_MODULES',
+  'GRAMMAR_100',
+  'COMMON_300',
+  'BASICS_TEST',
+  'BASICS_ALPHABET',
+  'BASICS_PROGRESS',
+];
+
+const JAPAN_BASICS_VALID_TABS: LevelSubTab[] = ['BASICS_VOCAB', 'RADICALS'];
 
 export default function LearnHubClient({ country, initialLevel }: LearnHubClientProps) {
   const searchParams = useSearchParams();
@@ -145,20 +158,28 @@ export default function LearnHubClient({ country, initialLevel }: LearnHubClient
   const rawQueryLevel = searchParams.get('level')?.toLowerCase();
   const rawQuerySection = searchParams.get('section')?.toLowerCase();
 
-  // Helper to parse Japan level from initial prop, URL query, or default
+  // Helper to parse Japan level from initial prop, URL query, saved session, or default
   const resolveInitialJapanLevel = (): LevelType => {
     const candidate = (initialLevel || rawQueryLevel || '').toLowerCase();
     if (candidate && JAPAN_SLUG_TO_LEVEL[candidate]) {
       return JAPAN_SLUG_TO_LEVEL[candidate];
     }
+    const saved = getLearnSession().japanLevel;
+    if (saved && JAPAN_LEVEL_SLUGS[saved as LevelType]) {
+      return saved as LevelType;
+    }
     return 'N5';
   };
 
-  // Helper to parse Korean level from initial prop, URL query, or default
+  // Helper to parse Korean level from initial prop, URL query, saved session, or default
   const resolveInitialKoreanLevel = (): KoreanLevelType => {
     const candidate = (initialLevel || rawQueryLevel || '').toLowerCase();
     if (candidate && KOREAN_SLUG_TO_LEVEL[candidate]) {
       return KOREAN_SLUG_TO_LEVEL[candidate];
+    }
+    const saved = getLearnSession().koreaLevel;
+    if (saved && KOREAN_LEVEL_SLUGS[saved as KoreanLevelType]) {
+      return saved as KoreanLevelType;
     }
     return 'EPS';
   };
@@ -167,18 +188,67 @@ export default function LearnHubClient({ country, initialLevel }: LearnHubClient
   const [koreanLevel, setKoreanLevel] = useState<KoreanLevelType>(resolveInitialKoreanLevel);
 
   const [japanTab, setJapanTab] = useState<LevelSubTab>(() => {
-    if (rawQueryTab && JAPAN_SLUG_TO_TAB[rawQueryTab]) {
-      return JAPAN_SLUG_TO_TAB[rawQueryTab];
+    const resolvedLvl = resolveInitialJapanLevel();
+    const mapped = rawQueryTab ? JAPAN_SLUG_TO_TAB[rawQueryTab] : undefined;
+    if (resolvedLvl === 'BASICS') {
+      return mapped && JAPAN_BASICS_VALID_TABS.includes(mapped) ? mapped : 'BASICS_VOCAB';
+    }
+    if (mapped && !JAPAN_BASICS_VALID_TABS.includes(mapped)) {
+      return mapped;
+    }
+    if (!initialLevel && !rawQueryLevel && !rawQueryTab) {
+      const savedTab = getLearnSession().japanTab as LevelSubTab | undefined;
+      if (savedTab && !JAPAN_BASICS_VALID_TABS.includes(savedTab)) {
+        return savedTab;
+      }
     }
     return 'VOCABULARY';
   });
 
   const [koreanTab, setKoreanTab] = useState<KoreanSubTab>(() => {
-    if (rawQueryTab && KOREAN_SLUG_TO_TAB[rawQueryTab]) {
-      return KOREAN_SLUG_TO_TAB[rawQueryTab];
+    const resolvedLvl = resolveInitialKoreanLevel();
+    const mapped = rawQueryTab ? KOREAN_SLUG_TO_TAB[rawQueryTab] : undefined;
+    if (resolvedLvl === 'BASICS') {
+      return mapped && KOREAN_BASICS_VALID_TABS.includes(mapped) ? mapped : 'BASICS_MODULES';
+    }
+    if (mapped && !KOREAN_BASICS_VALID_TABS.includes(mapped)) {
+      return mapped;
+    }
+    if (!initialLevel && !rawQueryLevel && !rawQueryTab) {
+      const savedTab = getLearnSession().koreaTab as KoreanSubTab | undefined;
+      if (savedTab && !KOREAN_BASICS_VALID_TABS.includes(savedTab)) {
+        return savedTab;
+      }
     }
     return 'VOCABULARY';
   });
+
+  // Restore exact saved level/tab after hydration when visiting /korea/learn or /japan/learn directly
+  useEffect(() => {
+    if (initialLevel || rawQueryLevel || rawQueryTab) return;
+    const saved = getLearnSession();
+    if (country === 'korea' && saved.koreaLevel && KOREAN_LEVEL_SLUGS[saved.koreaLevel as KoreanLevelType]) {
+      const lvl = saved.koreaLevel as KoreanLevelType;
+      setKoreanLevel(lvl);
+      if (lvl === 'BASICS') {
+        const t = saved.koreaTab as KoreanSubTab | undefined;
+        setKoreanTab(t && KOREAN_BASICS_VALID_TABS.includes(t) ? t : 'BASICS_MODULES');
+      } else {
+        const t = saved.koreaTab as KoreanSubTab | undefined;
+        setKoreanTab(t && !KOREAN_BASICS_VALID_TABS.includes(t) ? t : 'VOCABULARY');
+      }
+    } else if (country === 'japan' && saved.japanLevel && JAPAN_LEVEL_SLUGS[saved.japanLevel as LevelType]) {
+      const lvl = saved.japanLevel as LevelType;
+      setJapanLevel(lvl);
+      if (lvl === 'BASICS') {
+        const t = saved.japanTab as LevelSubTab | undefined;
+        setJapanTab(t && JAPAN_BASICS_VALID_TABS.includes(t) ? t : 'BASICS_VOCAB');
+      } else {
+        const t = saved.japanTab as LevelSubTab | undefined;
+        setJapanTab(t && !JAPAN_BASICS_VALID_TABS.includes(t) ? t : 'VOCABULARY');
+      }
+    }
+  }, [country, initialLevel, rawQueryLevel, rawQueryTab]);
 
   const [japanPracticeSection, setJapanPracticeSection] = useState<string | undefined>(rawQuerySection || undefined);
   const [koreanPracticeSection, setKoreanPracticeSection] = useState<string | undefined>(rawQuerySection || undefined);
@@ -188,9 +258,17 @@ export default function LearnHubClient({ country, initialLevel }: LearnHubClient
     if (initialLevel) {
       const s = initialLevel.toLowerCase();
       if (country === 'japan' && JAPAN_SLUG_TO_LEVEL[s]) {
-        setJapanLevel(JAPAN_SLUG_TO_LEVEL[s]);
+        const nextLvl = JAPAN_SLUG_TO_LEVEL[s];
+        setJapanLevel(nextLvl);
+        if (nextLvl === 'BASICS') {
+          setJapanTab((prev) => (JAPAN_BASICS_VALID_TABS.includes(prev) ? prev : 'BASICS_VOCAB'));
+        }
       } else if (country === 'korea' && KOREAN_SLUG_TO_LEVEL[s]) {
-        setKoreanLevel(KOREAN_SLUG_TO_LEVEL[s]);
+        const nextLvl = KOREAN_SLUG_TO_LEVEL[s];
+        setKoreanLevel(nextLvl);
+        if (nextLvl === 'BASICS') {
+          setKoreanTab((prev) => (KOREAN_BASICS_VALID_TABS.includes(prev) ? prev : 'BASICS_MODULES'));
+        }
       }
     }
   }, [initialLevel, country]);
@@ -209,23 +287,27 @@ export default function LearnHubClient({ country, initialLevel }: LearnHubClient
         const secParam = search.get('section')?.toLowerCase() || undefined;
 
         if (country === 'japan') {
+          const nextLvl = (slug && JAPAN_SLUG_TO_LEVEL[slug]) ? JAPAN_SLUG_TO_LEVEL[slug] : japanLevel;
           if (slug && JAPAN_SLUG_TO_LEVEL[slug]) {
             setJapanLevel(JAPAN_SLUG_TO_LEVEL[slug]);
           }
-          if (tabParam && JAPAN_SLUG_TO_TAB[tabParam]) {
-            setJapanTab(JAPAN_SLUG_TO_TAB[tabParam]);
+          const mapped = tabParam ? JAPAN_SLUG_TO_TAB[tabParam] : undefined;
+          if (nextLvl === 'BASICS') {
+            setJapanTab(mapped && JAPAN_BASICS_VALID_TABS.includes(mapped) ? mapped : 'BASICS_VOCAB');
           } else {
-            setJapanTab('VOCABULARY');
+            setJapanTab(mapped && !JAPAN_BASICS_VALID_TABS.includes(mapped) ? mapped : 'VOCABULARY');
           }
           if (secParam) setJapanPracticeSection(secParam);
         } else {
+          const nextLvl = (slug && KOREAN_SLUG_TO_LEVEL[slug]) ? KOREAN_SLUG_TO_LEVEL[slug] : koreanLevel;
           if (slug && KOREAN_SLUG_TO_LEVEL[slug]) {
             setKoreanLevel(KOREAN_SLUG_TO_LEVEL[slug]);
           }
-          if (tabParam && KOREAN_SLUG_TO_TAB[tabParam]) {
-            setKoreanTab(KOREAN_SLUG_TO_TAB[tabParam]);
+          const mapped = tabParam ? KOREAN_SLUG_TO_TAB[tabParam] : undefined;
+          if (nextLvl === 'BASICS') {
+            setKoreanTab(mapped && KOREAN_BASICS_VALID_TABS.includes(mapped) ? mapped : 'BASICS_MODULES');
           } else {
-            setKoreanTab('VOCABULARY');
+            setKoreanTab(mapped && !KOREAN_BASICS_VALID_TABS.includes(mapped) ? mapped : 'VOCABULARY');
           }
           if (secParam) setKoreanPracticeSection(secParam);
         }
@@ -234,13 +316,14 @@ export default function LearnHubClient({ country, initialLevel }: LearnHubClient
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [country]);
+  }, [country, japanLevel, koreanLevel]);
 
   // Handle Japan Level switch with URL update
   const handleJapanLevelSelect = useCallback((lvl: LevelType) => {
     setJapanLevel(lvl);
     const defaultTab: LevelSubTab = lvl === 'BASICS' ? 'BASICS_VOCAB' : 'VOCABULARY';
     setJapanTab(defaultTab);
+    updateLearnSession({ japanLevel: lvl, japanTab: defaultTab });
 
     const levelSlug = JAPAN_LEVEL_SLUGS[lvl] || 'n5';
     const targetUrl = `/${country}/learn/${levelSlug}`;
@@ -252,6 +335,7 @@ export default function LearnHubClient({ country, initialLevel }: LearnHubClient
   // Handle Japan Sub-Tab switch with URL update
   const handleJapanTabSelect = useCallback((tab: LevelSubTab, section?: string) => {
     setJapanTab(tab);
+    updateLearnSession({ japanLevel, japanTab: tab });
     if (section) setJapanPracticeSection(section);
     const levelSlug = JAPAN_LEVEL_SLUGS[japanLevel] || 'n5';
     const tabSlug = JAPAN_TAB_SLUGS[tab] || 'vocabulary';
@@ -276,6 +360,7 @@ export default function LearnHubClient({ country, initialLevel }: LearnHubClient
     setKoreanLevel(lvl);
     const defaultTab: KoreanSubTab = lvl === 'BASICS' ? 'BASICS_MODULES' : 'VOCABULARY';
     setKoreanTab(defaultTab);
+    updateLearnSession({ koreaLevel: lvl, koreaTab: defaultTab });
 
     const levelSlug = KOREAN_LEVEL_SLUGS[lvl] || 'eps';
     const targetUrl = `/${country}/learn/${levelSlug}`;
@@ -287,6 +372,7 @@ export default function LearnHubClient({ country, initialLevel }: LearnHubClient
   // Handle Korean Sub-Tab switch with URL update
   const handleKoreanTabSelect = useCallback((tab: KoreanSubTab, section?: string) => {
     setKoreanTab(tab);
+    updateLearnSession({ koreaLevel: koreanLevel, koreaTab: tab });
     if (section) setKoreanPracticeSection(section);
     const levelSlug = KOREAN_LEVEL_SLUGS[koreanLevel] || 'eps';
     const tabSlug = KOREAN_TAB_SLUGS[tab] || 'vocabulary';

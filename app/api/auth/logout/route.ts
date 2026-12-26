@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
+import { isSecureCookieRequest } from '@/lib/auth-security';
 
-export async function POST() {
+export async function POST(request: Request) {
   const response = NextResponse.json({
     success: true,
     message: 'Logged out successfully',
@@ -11,7 +12,7 @@ export async function POST() {
     name: 'auth_token',
     value: '',
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: isSecureCookieRequest(request),
     sameSite: 'lax',
     path: '/',
     maxAge: 0,

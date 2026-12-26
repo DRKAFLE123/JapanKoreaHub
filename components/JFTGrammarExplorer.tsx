@@ -3,19 +3,14 @@
 import React, { useState } from 'react';
 import { Search, Volume2, Book } from 'lucide-react';
 import { JAPANESE_GRAMMAR_GUIDES, getGrammarGuide, LessonGrammarGuide } from '@/lib/grammar-guide';
+import { speakText } from '@/lib/tts-player';
 
 export const JFTGrammarExplorer: React.FC = () => {
   const [selectedLesson, setSelectedLesson] = useState<number>(1);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   const playPronunciation = (text: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'ja-JP';
-      utterance.rate = 0.85;
-      window.speechSynthesis.speak(utterance);
-    }
+    speakText(text, { lang: 'ja-JP', rate: 0.85 });
   };
 
   const currentLevelLabel = selectedLesson <= 25 ? 'N5 Basic' : 'N4 Intermediate';
