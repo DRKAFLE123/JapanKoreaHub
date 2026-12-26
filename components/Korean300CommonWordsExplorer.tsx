@@ -108,53 +108,53 @@ export const Korean300CommonWordsExplorer: React.FC = () => {
   };
 
   return (
-    <div className="space-y-3 font-sans w-full">
-      {/* Clean, Minimal Control Bar */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 text-slate-900 shadow-xs space-y-3">
+    <div className="space-y-2.5 font-sans w-full">
+      {/* Compact Control Bar */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-slate-900 shadow-xs space-y-2">
         {/* Top Row: Title + Hide Meanings + Search */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-emerald-700 shrink-0" />
-            <h2 className="text-sm font-black text-slate-900">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <BookOpen className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+            <h2 className="text-xs sm:text-sm font-black text-slate-900">
               Basic &amp; Common Words
             </h2>
-            <span className="text-xs font-bold text-slate-500">
-              ({filteredWords.length} / {KOREAN_500_COMMON_WORDS.length})
+            <span className="text-[11px] font-bold text-slate-500">
+              ({filteredWords.length}/{KOREAN_500_COMMON_WORDS.length})
             </span>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => {
                 setHideMeanings((prev) => !prev);
                 setRevealedIds(new Set());
               }}
-              className={`text-xs font-extrabold flex items-center gap-1.5 cursor-pointer px-3 py-1.5 rounded-xl border transition-all ${
+              className={`text-[11px] font-extrabold flex items-center gap-1 cursor-pointer px-2.5 py-1 rounded-lg border transition-all shrink-0 ${
                 hideMeanings
                   ? 'bg-amber-100 text-amber-950 border-amber-300'
                   : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border-slate-200'
               }`}
             >
               {hideMeanings ? <EyeOff className="w-3.5 h-3.5 text-amber-800" /> : <Eye className="w-3.5 h-3.5 text-slate-600" />}
-              <span>{hideMeanings ? 'Show Meanings' : 'Hide Meanings'}</span>
+              <span>{hideMeanings ? 'Show' : 'Hide'}</span>
             </button>
 
-            <div className="relative w-full sm:w-56">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+            <div className="relative flex-1 sm:w-52">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
               <input
                 type="text"
                 placeholder="Search Korean / Nepali..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-2.5 py-1 text-xs font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600"
               />
             </div>
           </div>
         </div>
 
         {/* Row 1: Desktop POS Pills */}
-        <div className="hidden md:flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className="hidden md:flex items-center gap-1 overflow-x-auto pb-0.5">
           {POS_TABS.map((tab) => (
             <button
               key={tab.id}
@@ -163,7 +163,7 @@ export const Korean300CommonWordsExplorer: React.FC = () => {
                 setPosFilter(tab.id);
                 if (tab.id !== 'NOUN') setNounSubType('ALL');
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer border transition-all shrink-0 ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer border transition-all shrink-0 ${
                 posFilter === tab.id
                   ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -175,7 +175,7 @@ export const Korean300CommonWordsExplorer: React.FC = () => {
         </div>
 
         {/* Row 2: Mobile POS Dropdown + Noun Type & Particle Dropdowns */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+        <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-100">
           <div className="flex items-center gap-1.5 md:hidden">
             <label htmlFor="pos-filter-select" className="text-[11px] font-black text-slate-500 uppercase tracking-wide">
               Word:

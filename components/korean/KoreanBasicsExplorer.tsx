@@ -30,6 +30,10 @@ export type BasicsExplorerTab =
 
 export interface KoreanBasicsExplorerProps {
   initialTab?: BasicsExplorerTab;
+  activeTabOverride?: BasicsExplorerTab;
+  onTabChange?: (tab: BasicsExplorerTab) => void;
+  onOpenBasicsNav?: (navKey: string) => void;
+  hideSectionNav?: boolean;
 }
 
 const BASIC_CONSONANT_MATRIX = [
@@ -86,8 +90,17 @@ const COMPOUND_VOWEL_MATRIX = [
 
 export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
   initialTab,
+  activeTabOverride,
+  onTabChange,
+  onOpenBasicsNav,
+  hideSectionNav = false,
 }) => {
   const [activeTab, setActiveTab] = useState<BasicsExplorerTab>(initialTab || 'CONSONANTS');
+  const currentTab: BasicsExplorerTab = activeTabOverride ?? activeTab;
+  const selectTab = (tab: BasicsExplorerTab) => {
+    setActiveTab(tab);
+    onTabChange?.(tab);
+  };
   const [activeChar, setActiveChar] = useState<string | null>(null);
 
   // Global Hide Meanings toggle (like Japanese VocabularyExplorer)
@@ -123,11 +136,11 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
   useEffect(() => {
     if (!hasRestoredBasicsRef.current) return;
     updateLearnSession({
-      koreaBasicsTab: activeTab,
+      koreaBasicsTab: currentTab,
       koreaPronSubTab: pronSubTab,
       koreaNumbersSubTab: numbersSubTab,
     });
-  }, [activeTab, pronSubTab, numbersSubTab]);
+  }, [currentTab, pronSubTab, numbersSubTab]);
 
   const playKoreanAudio = (text: string) => {
     speakKoreanAudio(text);
@@ -146,6 +159,31 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
     setHideMeanings((prev) => !prev);
     setRevealedIds(new Set());
   };
+
+  const renderHideMeaningsButton = () => (
+    <button
+      type="button"
+      onClick={handleToggleGlobalHide}
+      className={`text-[11px] font-bold flex items-center gap-1 cursor-pointer px-2.5 py-1 rounded-xl border transition-all shrink-0 ${
+        hideMeanings
+          ? 'bg-amber-100 text-amber-950 border-amber-300 shadow-2xs'
+          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200'
+      }`}
+      title={hideMeanings ? 'Click to show all meanings' : 'Hide meanings while reading to self-test'}
+    >
+      {hideMeanings ? (
+        <>
+          <EyeOff className="w-3.5 h-3.5 text-amber-800" />
+          <span>Hidden</span>
+        </>
+      ) : (
+        <>
+          <Eye className="w-3.5 h-3.5 text-slate-600" />
+          <span>Hide meanings</span>
+        </>
+      )}
+    </button>
+  );
 
   // Filtered 50 Pronunciation Words
   const filteredPron50 = useMemo(() => {
@@ -416,14 +454,15 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
 
   return (
     <div className="w-full font-sans space-y-3 pt-0">
-      {/* ── CLEAN RESPONSIVE NAVIGATION (Mobile Dropdown + Desktop Pills) ── */}
+      {/* ── CLEAN RESPONSIVE NAVIGATION (only shown when standalone) ── */}
+      {!hideSectionNav && (
       <div className="bg-white border border-slate-200 p-2 rounded-2xl shadow-xs flex items-center justify-between gap-2">
         {/* Mobile Section Dropdown */}
         <div className="md:hidden flex-1 min-w-0">
           <select
             aria-label="Korean Basics Section"
-            value={activeTab}
-            onChange={(e) => setActiveTab(e.target.value as BasicsExplorerTab)}
+            value={currentTab}
+            onChange={(e) => selectTab(e.target.value as BasicsExplorerTab)}
             className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-black text-slate-900 focus:outline-none focus:border-emerald-600 cursor-pointer"
           >
             {([
@@ -454,9 +493,9 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => selectTab(tab.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                activeTab === tab.id
+                currentTab === tab.id
                   ? 'bg-emerald-600 text-white font-black shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-bold'
               }`}
@@ -492,19 +531,18 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
           )}
         </button>
       </div>
+      )}
 
       {/* ══════════════════════════════════════════════════════════
           TAB 1: CONSONANTS (14 BASIC + 5 DOUBLE)
       ══════════════════════════════════════════════════════════ */}
-      {activeTab === 'CONSONANTS' && (
-        <div className="bg-white text-slate-900 border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl space-y-5">
-          <div className="space-y-1 border-b border-slate-100 pb-3">
-            <div className="text-xs font-black uppercase tracking-wider text-emerald-700">
-              Korean Consonants — 자음 (14 Basic + 5 Double = 19)
+      {currentTab === 'CONSONANTS' && (
+        <div className="bg-white text-slate-900 border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div className="text-xs font-black text-emerald-700">
+              Korean Consonants — 자음 (14 Basic + 5 Double)
             </div>
-            <p className="text-xs text-slate-600">
-              Click any character or the speaker icon on the right to hear pronunciation.
-            </p>
+            {hideSectionNav && renderHideMeaningsButton()}
           </div>
 
           <div className="space-y-3">
@@ -532,15 +570,13 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
       {/* ══════════════════════════════════════════════════════════
           TAB 2: VOWELS (10 BASIC + 11 COMPOUND)
       ══════════════════════════════════════════════════════════ */}
-      {activeTab === 'VOWELS' && (
-        <div className="bg-white text-slate-900 border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl space-y-5">
-          <div className="space-y-1 border-b border-slate-100 pb-3">
-            <div className="text-xs font-black uppercase tracking-wider text-blue-700">
-              Korean Vowels — 모음 (10 Basic + 11 Compound = 21)
+      {currentTab === 'VOWELS' && (
+        <div className="bg-white text-slate-900 border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div className="text-xs font-black text-blue-700">
+              Korean Vowels — 모음 (10 Basic + 11 Compound)
             </div>
-            <p className="text-xs text-slate-600">
-              Click any vowel letter to hear its pronunciation, or use the speaker icon on the right for its example word.
-            </p>
+            {hideSectionNav && renderHideMeaningsButton()}
           </div>
 
           <div className="space-y-3">
@@ -568,16 +604,11 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
       {/* ══════════════════════════════════════════════════════════
           TAB 3: CLEAN LIGHT-MODE SYLLABLE COMBINATION CHART
       ══════════════════════════════════════════════════════════ */}
-      {activeTab === 'SYLLABLE_CHART' && (
-        <div className="bg-white text-slate-900 border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-            <div>
-              <div className="text-xs font-black uppercase tracking-wider text-emerald-700">
-                Syllable Combination Chart (자음 + 모음 결합표)
-              </div>
-              <p className="text-xs text-slate-600 mt-0.5">
-                Tap any combined Hangul syllable block to hear it immediately.
-              </p>
+      {currentTab === 'SYLLABLE_CHART' && (
+        <div className="bg-white text-slate-900 border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div className="text-xs font-black text-emerald-700">
+              Syllable Chart (자음 + 모음 결합표)
             </div>
             <div className="md:hidden">
               <select
@@ -661,17 +692,15 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
       {/* ══════════════════════════════════════════════════════════
           TAB 4: COMPLETE PRONUNCIATION RULES (발음 규칙 + 50 WORDS + QUIZ)
       ══════════════════════════════════════════════════════════ */}
-      {activeTab === 'PRONUNCIATION' && (
-        <div className="bg-white text-slate-900 border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl space-y-5">
+      {currentTab === 'PRONUNCIATION' && (
+        <div className="bg-white text-slate-900 border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
           {/* Header + Sub-mode Switcher */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-3">
-            <div>
-              <div className="text-xs font-black uppercase tracking-wider text-emerald-700">
-                कोरियाली भाषाको उच्चारणका सम्पूर्ण नियमहरू (발음 규칙)
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs font-black text-emerald-700">
+                उच्चारणका सम्पूर्ण नियमहरू (발음 규칙)
               </div>
-              <p className="text-xs text-slate-600 mt-0.5">
-                सिंगल फाच्छिम, डबल फाच्छिम, अक्षरहरू ठोक्किँदा हुने परिवर्तन र विशेष अपवादहरू — ५० अभ्यास शब्द र १० प्रश्न क्विज सहित।
-              </p>
+              <div className="md:hidden">{hideSectionNav && renderHideMeaningsButton()}</div>
             </div>
 
             <div className="md:hidden">
@@ -686,25 +715,28 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
                 <option value="QUIZ">🎯 १० प्रश्न टेस्ट</option>
               </select>
             </div>
-            <div className="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
-              {([
-                { id: 'RULES', label: '📖 नियम गाइड (०–५)' },
-                { id: 'WORDS_50', label: '🔤 ५० महत्त्वपूर्ण शब्द' },
-                { id: 'QUIZ', label: '🎯 १० प्रश्न टेस्ट' },
-              ] as const).map((sub) => (
-                <button
-                  key={sub.id}
-                  type="button"
-                  onClick={() => setPronSubTab(sub.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-all ${
-                    pronSubTab === sub.id
-                      ? 'bg-emerald-600 text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {sub.label}
-                </button>
-              ))}
+            <div className="hidden md:flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                {([
+                  { id: 'RULES', label: '📖 नियम गाइड (०–५)' },
+                  { id: 'WORDS_50', label: '🔤 ५० महत्त्वपूर्ण शब्द' },
+                  { id: 'QUIZ', label: '🎯 १० प्रश्न टेस्ट' },
+                ] as const).map((sub) => (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => setPronSubTab(sub.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-all ${
+                      pronSubTab === sub.id
+                        ? 'bg-emerald-600 text-white shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {sub.label}
+                  </button>
+                ))}
+              </div>
+              {hideSectionNav && renderHideMeaningsButton()}
             </div>
           </div>
 
@@ -1086,16 +1118,14 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
       {/* ══════════════════════════════════════════════════════════
           TAB 4B: KOREAN NUMBERS & RULES (SINO-KOREAN vs NATIVE KOREAN)
       ══════════════════════════════════════════════════════════ */}
-      {activeTab === 'NUMBERS' && (
-        <div className="bg-white text-slate-900 border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-3">
-            <div>
-              <div className="text-xs font-black uppercase tracking-wider text-emerald-700">
-                코리안 숫자 — Korean Numbers &amp; Rules (Sino vs Native)
+      {currentTab === 'NUMBERS' && (
+        <div className="bg-white text-slate-900 border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs font-black text-emerald-700">
+                코리안 숫자 — Korean Numbers (Sino vs Native)
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Complete guide to Sino-Korean (일, 이, 삼), Native Korean (하나, 둘, 셋), shortening rules &amp; counters.
-              </p>
+              <div className="md:hidden">{hideSectionNav && renderHideMeaningsButton()}</div>
             </div>
             <div className="md:hidden">
               <select
@@ -1128,6 +1158,7 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
                   {sub.label}
                 </button>
               ))}
+              {hideSectionNav && renderHideMeaningsButton()}
             </div>
           </div>
 
@@ -1485,21 +1516,75 @@ export const KoreanBasicsExplorer: React.FC<KoreanBasicsExplorerProps> = ({
       {/* ══════════════════════════════════════════════════════════
           TAB 7: BASICS STUDY GUIDE (ONLY BASICS PHASES)
       ══════════════════════════════════════════════════════════ */}
-      {activeTab === 'STUDY_PLAN' && (
-        <div className="bg-white text-slate-900 border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl space-y-5">
-          <div className="border-b border-slate-200 pb-3">
-            <div className="text-xs font-black uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
-              <Calendar className="w-4 h-4" />
-              <span>Korean Basics Study Guide (आधारभूत अध्ययन योजना)</span>
+      {currentTab === 'STUDY_PLAN' && (
+        <div className="bg-white text-slate-900 border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <div className="text-xs font-black text-emerald-700 flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Basics Study Guide (आधारभूत अध्ययन योजना)</span>
             </div>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Step-by-step basics foundation: Hangul Alphabet → Pronunciation Rules → Particles &amp; Nouns.
-            </p>
+            {hideSectionNav && renderHideMeaningsButton()}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Step-by-Step Quick Roadmap + Daily Study Routine */}
+          <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-black text-emerald-950">
+                क्रमबद्ध अध्ययन मार्ग (Step 1 → Step 9 Recommended Order)
+              </div>
+              <span className="text-[10px] font-bold text-emerald-800 bg-white border border-emerald-200 px-2 py-0.5 rounded-full">
+                30 Min/Day · 30 Days to TOPIK I / EPS Ready
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {([
+                { num: 1, label: 'ㄱ Consonants (19)', key: 'BASICS:CONSONANTS', sec: 'CONSONANTS' as BasicsExplorerTab },
+                { num: 2, label: 'ㅏ Vowels (21)', key: 'BASICS:VOWELS', sec: 'VOWELS' as BasicsExplorerTab },
+                { num: 3, label: '🔤 Syllables', key: 'BASICS:SYLLABLE_CHART', sec: 'SYLLABLE_CHART' as BasicsExplorerTab },
+                { num: 4, label: '📜 Pronunciation', key: 'BASICS:PRONUNCIATION', sec: 'PRONUNCIATION' as BasicsExplorerTab },
+                { num: 5, label: '🔢 Numbers', key: 'BASICS:NUMBERS', sec: 'NUMBERS' as BasicsExplorerTab },
+                { num: 6, label: '📘 Grammar (100)', key: 'GRAMMAR_100' },
+                { num: 7, label: '📚 Basic Vocab 500', key: 'COMMON_300' },
+                { num: 8, label: '🗓️ Study Guide', key: 'BASICS:STUDY_PLAN', sec: 'STUDY_PLAN' as BasicsExplorerTab },
+                { num: 9, label: '🎯 Placement Test', key: 'BASICS_TEST' },
+              ]).map((step) => (
+                <button
+                  key={step.num}
+                  type="button"
+                  onClick={() => {
+                    if (onOpenBasicsNav) {
+                      onOpenBasicsNav(step.key);
+                    } else if (step.sec) {
+                      selectTab(step.sec);
+                    }
+                  }}
+                  className={`px-2 py-1 rounded-lg text-[10.5px] font-bold border transition-all cursor-pointer flex items-center gap-1 ${
+                    step.num === 8
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-white text-slate-700 border-emerald-200 hover:bg-emerald-100 hover:text-emerald-950'
+                  }`}
+                >
+                  <span className="font-black">{step.num}.</span>
+                  <span>{step.label}</span>
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px]">
+              <div className="bg-white/90 rounded-lg p-2 border border-emerald-100">
+                <span className="font-black text-emerald-800">१) सुन्ने र बोल्ने (10 min):</span> स्पीकर आइकन थिचेर सँगसँगै उच्चारण गर्नुहोस्।
+              </div>
+              <div className="bg-white/90 rounded-lg p-2 border border-emerald-100">
+                <span className="font-black text-emerald-800">२) अर्थ लुकाउने (10 min):</span> "Hide meanings" अन गरेर नेपाली र कोरियन आफैं सम्झने अभ्यास गर्नुहोस्।
+              </div>
+              <div className="bg-white/90 rounded-lg p-2 border border-emerald-100">
+                <span className="font-black text-emerald-800">३) टेस्ट पास (10 min):</span> Placement Test मा ८०%+ ल्याएपछि मात्र TOPIK I / EPS सुरु गर्नुहोस्।
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {BASICS_TOPIK1_STUDY_PLAN.filter((p) => p.levelBadge === 'BASICS').map((p) => (
-              <div key={p.phase} className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+              <div key={p.phase} className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">
                     {p.duration}

@@ -206,12 +206,12 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
         </div>
 
         {/* Right Column: Clean Compact Book Paper Reading Content */}
-        <div id="korean-vocab-content-area" ref={mainRef} className="lg:col-span-3 bg-white text-slate-900 border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-2.5 font-sans scroll-mt-24 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)] lg:max-h-[calc(100vh-6rem)] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
+        <div id="korean-vocab-content-area" ref={mainRef} className="lg:col-span-3 bg-white text-slate-900 border border-slate-200 rounded-2xl p-2.5 sm:p-3.5 shadow-sm space-y-2 font-sans scroll-mt-24 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)] lg:max-h-[calc(100vh-6rem)] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
           {/* Header & In-Page View Switcher Tabs (Vocab vs Grammar) */}
-          <div className="pb-2.5 border-b border-slate-200">
+          <div className="pb-2 border-b border-slate-200">
 
             {/* Mobile Header: Single Merged Lesson Dropdown as the Main Title + Tab Switcher */}
-            <div className="lg:hidden space-y-2.5">
+            <div className="lg:hidden space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/80">
@@ -340,12 +340,12 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
             </div>
 
             {/* Desktop Header: Compact Single-Row Title + Controls */}
-            <div className="hidden lg:flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-[10px] font-black uppercase tracking-wider text-emerald-700 leading-tight">
+            <div className="hidden lg:flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded shrink-0">
                   {LEVEL_LABELS[selectedLevel]}
-                </div>
-                <h2 className="text-sm sm:text-base font-black text-slate-900 truncate mt-0.5">
+                </span>
+                <h2 className="text-xs sm:text-sm font-black text-slate-900 truncate">
                   {searchQuery ? 'Search Results' : `Lesson ${selectedLesson}: ${getLessonTitle(selectedLevel, selectedLesson)}`}
                 </h2>
               </div>
@@ -459,14 +459,30 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
 
           {/* Compact Filter & Search Row for Vocabulary View */}
           {activeLessonTab === 'VOCAB' && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+            <div className="flex items-center justify-between gap-1.5">
+              {/* Mobile POS Dropdown */}
+              <select
+                aria-label="Word Type Filter"
+                value={posFilter}
+                onChange={(e) => setPosFilter(e.target.value as any)}
+                className="md:hidden bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-bold text-slate-800 focus:outline-none focus:border-emerald-600 cursor-pointer shrink-0"
+              >
+                <option value="ALL">Type: All</option>
+                <option value="Noun">Noun</option>
+                <option value="Verb">Verb</option>
+                <option value="Adjective">Adj</option>
+                <option value="Pronoun">Pronoun</option>
+                <option value="Adverb">Adverb</option>
+              </select>
+
+              {/* Desktop POS Pills */}
+              <div className="hidden md:flex items-center gap-1 overflow-x-auto pb-0.5">
                 {(['ALL', 'Noun', 'Verb', 'Adjective', 'Pronoun', 'Adverb'] as const).map((pos) => (
                   <button
                     key={pos}
                     type="button"
                     onClick={() => setPosFilter(pos)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap cursor-pointer border transition-all ${
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap cursor-pointer border transition-all ${
                       posFilter === pos
                         ? 'bg-emerald-600 text-white border-emerald-500 shadow-2xs'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
@@ -477,14 +493,14 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
                 ))}
               </div>
 
-              <div className="relative w-full sm:w-56 shrink-0">
+              <div className="relative flex-1 sm:flex-none sm:w-52 shrink-0">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Search Korean / English / Nepali..."
+                  placeholder="Search Korean / Nepali..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 transition-all font-sans"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-2.5 py-1 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 transition-all font-sans"
                 />
               </div>
             </div>
@@ -538,43 +554,26 @@ export const KoreanVocabularyExplorer: React.FC<KoreanVocabularyExplorerProps> =
                   const groupNames = Object.keys(groups);
 
                   return (
-                    <div className="space-y-6 font-sans">
+                    <div className="space-y-3 font-sans">
                       {groupNames.map((groupName) => {
                         const items = groups[groupName];
                         const isCulture = groupName.includes('정보/문화') || groupName.includes('Culture') || items.some(i => i.isCultureVocab);
 
                         return (
-                          <div key={groupName} className="space-y-3">
-                            {/* Topic Section Header */}
-                            <div className={`p-3 rounded-2xl border flex items-center justify-between gap-3 ${
+                          <div key={groupName} className="space-y-2">
+                            {/* Compact Topic Section Strip */}
+                            <div className={`px-2.5 py-1.5 rounded-lg border-l-4 flex items-center justify-between gap-2 ${
                               isCulture
-                                ? 'bg-purple-900 text-white border-purple-800 shadow-xs'
-                                : 'bg-slate-100 border-slate-200 text-slate-900'
+                                ? 'bg-purple-50 border-purple-600 text-purple-950'
+                                : 'bg-slate-50 border-emerald-600 text-slate-900'
                             }`}>
-                              <div className="flex items-center gap-2.5">
-                                <span className={`w-7 h-7 rounded-xl flex items-center justify-center font-black text-xs shrink-0 ${
-                                  isCulture ? 'bg-purple-700 text-white' : 'bg-emerald-600 text-white'
-                                }`}>
-                                  {isCulture ? '🏛️' : '📚'}
-                                </span>
-                                <div>
-                                  <h3 className="text-xs sm:text-sm font-black tracking-wide font-kr">
-                                    {groupName}
-                                  </h3>
-                                  <p className={`text-[10px] font-semibold ${isCulture ? 'text-purple-200' : 'text-slate-500'}`}>
-                                    {isCulture
-                                      ? 'Official Culture & Information Section Vocabulary'
-                                      : selectedLevel.startsWith('TOPIK')
-                                        ? `${LEVEL_LABELS[selectedLevel]} • Vocabulary Section`
-                                        : 'Official HRD Korea Textbook Vocabulary Section'}
-                                  </p>
-                                </div>
-                              </div>
-
-                              <span className={`text-[10px] font-black px-2.5 py-1 rounded-full border ${
-                                isCulture ? 'bg-purple-950 text-purple-200 border-purple-700' : 'bg-white text-slate-700 border-slate-300'
+                              <h3 className="text-[11px] sm:text-xs font-black tracking-tight font-kr truncate">
+                                {isCulture ? '🏛️ ' : ''}{groupName}
+                              </h3>
+                              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                                isCulture ? 'bg-purple-100 text-purple-800' : 'bg-white text-slate-600 border border-slate-200'
                               }`}>
-                                {items.length} {items.length === 1 ? 'item' : 'items'}
+                                {items.length}
                               </span>
                             </div>
 
